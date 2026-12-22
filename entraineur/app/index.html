@@ -80,6 +80,7 @@
 
   <!-- =============================== AUJOURD'HUI =============================== -->
   <section class="panneau actif" id="p-jour">
+    <span class="eyebrow">Aujourd’hui</span>
     <h2 id="titre-jour">Tes parties</h2>
     <p class="sous">Import direct depuis chess.com et Lichess. Les parties contre des bots ou l’ordinateur et
       les parties par correspondance sont écartées automatiquement.</p>
@@ -139,8 +140,11 @@
       <div id="coll-grille"></div>
     </details>
 
-    <div id="jour-vide" class="vide">Aucune partie importée pour l'instant. Choisis une date et clique sur
-      « Importer et analyser ».</div>
+    <div id="jour-vide" class="empty">
+      <div class="ico">♟</div>
+      <h3>Aucune partie importée pour l'instant</h3>
+      <p>Choisis une date et clique sur « Importer et analyser » pour démarrer.</p>
+    </div>
 
     <div id="jour-contenu" hidden>
       <div id="jour-filtres"></div>
@@ -164,6 +168,7 @@
       <div id="ouv-migration"></div>
       <div class="ouv-tete">
         <div>
+          <span class="eyebrow">Répertoire</span>
           <h2>Tes répertoires</h2>
           <p class="sous">Un répertoire, c'est un nom, une couleur et un arbre de coups : les tiens, et les
             réponses adverses que tu as préparées. Tu le construis dans l'éditeur, tu t'entraînes dessus ici
@@ -204,6 +209,7 @@
 
   <!-- =============================== ENTRAINEMENT =============================== -->
   <section class="panneau" id="p-entrainement">
+    <span class="eyebrow">Séances</span>
     <h2>Entraînement</h2>
     <p class="sous">Six chantiers : tes erreurs d'ouverture, tes gaffes en jeu, tes répertoires, les quiz des leçons, les mats et finales, et les tactiques.</p>
 
@@ -336,6 +342,7 @@
   <!-- =============================== PROGRESSION =============================== -->
 
   <section class="panneau" id="p-editeur">
+    <span class="eyebrow">Éditeur</span>
     <h2>Éditeur de répertoire</h2>
     <div class="ed-choix">
       <label for="ed-rep-choix">Répertoire</label>
@@ -446,7 +453,8 @@
   <!-- =============================== JOUER =============================== -->
   <section class="panneau" id="p-jouer">
     <div id="jouer-accueil">
-      <h2>Jouer contre le bot</h2>
+      <span class="eyebrow">Parties contre le bot</span>
+    <h2>Jouer contre le bot</h2>
       <p class="sous">Écris ce que tu veux travailler : le bot joue cette ouverture à ton niveau, puis le bilan de la
         partie se concentre dessus. Ces parties restent à part : elles ne comptent pas dans tes indicateurs.</p>
       <div id="jouer-reprise" class="carte jouer-reprise" hidden></div>
@@ -526,6 +534,7 @@
     </div>
   </section>
   <section class="panneau" id="p-progression">
+    <span class="eyebrow">Progression</span>
     <h2>Progression</h2>
     <p class="sous">Un point par jour de jeu, sur quatre indicateurs.</p>
     <div id="progression"></div>

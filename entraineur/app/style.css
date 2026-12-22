@@ -164,7 +164,7 @@ button.mv.courant{outline:2px solid var(--accent);outline-offset:1px}
 .item .haut{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-bottom:7px}
 .item p{margin:.35em 0;font-size:.94rem}
 .item .quand{margin-left:auto;font-size:11.5px;color:var(--muted);font-family:"JetBrains Mono",monospace}
-.vide{color:var(--muted);font-size:14px;padding:26px;text-align:center;border:1px dashed var(--line-2)}
+.vide{color:var(--muted);font-size:14px;padding:32px 20px;text-align:center;border:1px dashed var(--line-2);border-radius:var(--radius);background:var(--surface)}
 
 /* ---------- barres & tableaux ---------- */
 table{border-collapse:collapse;width:100%;font-size:14px}
@@ -1016,3 +1016,173 @@ button.filtre-btn.actif:hover{background:var(--accent-2);color:#fff;border-color
   .jeu-nav{max-width:none}
   nav button{font-size:11.5px;padding:6px 10px}
 }
+
+/* ==========================================================================
+   UI REFRESH — chess.com-inspired polish (layered on existing classes;
+   nothing renamed or removed so all JS keeps working)
+   ========================================================================== */
+
+/* ---------- refined tokens ---------- */
+:root{
+  --radius:10px;
+  --radius-sm:6px;
+  --radius-lg:14px;
+  --transition:150ms cubic-bezier(.4,0,.2,1);
+  --transition-fast:100ms cubic-bezier(.4,0,.2,1);
+  --shadow-sm:0 1px 3px rgba(26,29,24,.08),0 2px 6px -2px rgba(26,29,24,.1);
+  --shadow-md:0 4px 12px -4px rgba(26,29,24,.16),0 8px 24px -14px rgba(26,29,24,.22);
+  --shadow-lg:0 12px 32px -12px rgba(26,29,24,.28),0 20px 48px -20px rgba(26,29,24,.34);
+  --ink-3:#6b7262;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --ink-3:#9aa394;
+    --shadow-sm:0 1px 3px rgba(0,0,0,.45),0 2px 6px -2px rgba(0,0,0,.3);
+    --shadow-md:0 4px 12px -4px rgba(0,0,0,.5),0 8px 24px -14px rgba(0,0,0,.6);
+    --shadow-lg:0 12px 32px -12px rgba(0,0,0,.7),0 20px 48px -20px rgba(0,0,0,.8);
+  }
+}
+
+/* ---------- base ---------- */
+html{scroll-behavior:smooth}
+
+/* eyebrow — small uppercase label above a title (chess.com style) */
+.eyebrow{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;display:block;margin:0 0 4px}
+
+/* ---------- header shell ---------- */
+header{box-shadow:var(--shadow-sm);background:var(--surface)}
+.bar{max-width:1280px;margin:0 auto;padding:12px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{font-weight:800;font-size:1.2rem;letter-spacing:-.04em;display:flex;align-items:center;gap:10px}
+.logo .pion{width:22px;height:22px}
+main{max-width:1280px;margin:0 auto;padding:26px 20px 100px}
+nav{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+nav button{position:relative;background:none;border:none;color:var(--ink-2);padding:10px 16px;font-size:13px;letter-spacing:.02em;cursor:pointer;border-radius:var(--radius-sm);transition:background var(--transition),color var(--transition),transform var(--transition-fast);min-height:44px}
+nav button:hover{background:var(--surface-2);color:var(--ink)}
+nav button[aria-selected="true"]{background:var(--accent);color:#fff}
+nav button[aria-selected="true"]:hover{background:var(--accent-2)}
+nav button .ic,nav button .court{display:none}
+
+/* ---------- cards ---------- */
+.carte{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px 24px;margin-bottom:18px;box-shadow:var(--shadow-sm);transition:box-shadow var(--transition),border-color var(--transition)}
+.carte:hover{border-color:var(--line-2);box-shadow:var(--shadow-md)}
+.carte h3{margin:0 0 12px;font-size:1.1rem;font-weight:700;letter-spacing:-.01em}
+
+/* ---------- buttons ---------- */
+button.b{
+  background:var(--accent);color:#fff;border:none;padding:10px 18px;
+  font-size:13px;border-radius:var(--radius-sm);cursor:pointer;letter-spacing:.02em;
+  min-width:44px;min-height:44px;touch-action:manipulation;
+  transition:background var(--transition),transform var(--transition-fast),box-shadow var(--transition);
+  box-shadow:0 1px 2px rgba(26,29,24,.12)
+}
+button.b:hover{background:var(--accent-2);transform:translateY(-1px);box-shadow:var(--shadow-sm)}
+button.b:active{transform:translateY(0);box-shadow:none}
+button.b[disabled]{opacity:.55;cursor:not-allowed;transform:none;box-shadow:none}
+button.g{
+  background:var(--surface);color:var(--ink-2);border:1px solid var(--line-2);
+  min-width:44px;min-height:44px;touch-action:manipulation;
+  transition:background var(--transition),border-color var(--transition),color var(--transition),transform var(--transition-fast)
+}
+button.g:hover{background:var(--surface-2);color:var(--ink);border-color:var(--line)}
+button.g:active{transform:scale(.985)}
+button.b,button.g{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace}
+
+/* ---------- inputs ---------- */
+input,select{
+  background:var(--surface);border:1px solid var(--line-2);color:var(--ink);
+  padding:10px 12px;font-size:13px;border-radius:var(--radius-sm);
+  min-height:44px;touch-action:manipulation;
+  transition:border-color var(--transition),box-shadow var(--transition),background var(--transition)
+}
+input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);outline:none}
+label.champ{font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3);font-family:"JetBrains Mono",ui-monospace,Menlo,monospace}
+.ligne-ctrl{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-bottom:16px}
+
+/* ---------- messages ---------- */
+.msg{padding:12px 16px;border:1px solid var(--line);background:var(--surface);margin:12px 0;font-size:13.5px;border-radius:var(--radius-sm);box-shadow:var(--shadow-sm)}
+.msg.ok{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-2)}
+.msg.ko{background:var(--danger-soft);border-color:var(--danger);color:var(--danger)}
+.msg.info{background:var(--amber-soft);border-color:var(--amber);color:var(--amber)}
+.msg{animation:msgIn var(--transition)}
+@keyframes msgIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}
+
+/* ---------- tags & moves ---------- */
+.tag{font-size:10px;letter-spacing:.06em;text-transform:uppercase;padding:4px 8px;border-radius:var(--radius-sm);background:var(--surface-2);color:var(--ink-2);display:inline-block;border:1px solid var(--line-2)}
+.mv{font-family:"JetBrains Mono",monospace;font-weight:600;background:var(--sunk);border:1px solid var(--line);padding:.1em .4em;border-radius:var(--radius-sm);font-size:.87em;white-space:nowrap}
+button.mv{cursor:pointer;color:var(--ink);margin:0;line-height:inherit}
+button.mv:hover{border-color:var(--accent);color:var(--accent-2);background:var(--accent-soft)}
+
+/* ---------- new components ---------- */
+/* rating badge — chess.com style circle */
+.rating{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:20px;background:var(--surface-2);border:1px solid var(--line-2);font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;font-size:12px;font-weight:700;color:var(--ink)}
+.rating .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 1px var(--surface)}
+.rating.strong .dot{background:var(--danger)}
+.rating.soft .dot{background:var(--amber)}
+
+/* result chip W / D / L */
+.result{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;border-radius:7px;font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:800;letter-spacing:.02em}
+.result.w{background:var(--accent-soft);color:var(--accent-2);border:1px solid var(--accent)}
+.result.d{background:var(--amber-soft);color:var(--amber);border:1px solid var(--amber)}
+.result.l{background:var(--danger-soft);color:var(--danger);border:1px solid var(--danger)}
+
+/* empty state */
+.empty{display:flex;flex-direction:column;align-items:center;gap:12px;padding:48px 20px;color:var(--muted);text-align:center}
+.empty .ico{width:56px;height:56px;border-radius:14px;background:var(--surface-2);border:1px solid var(--line-2);display:grid;place-items:center;font-size:28px;color:var(--ink-2)}
+.empty h3{margin:0;font-size:1.15rem;color:var(--ink)}
+.empty p{margin:4px 0 0;font-size:13.5px;max-width:300px;line-height:1.55}
+
+/* ---------- boards ---------- */
+.plateau{width:100%;max-width:560px;aspect-ratio:1;display:block;border:1px solid var(--line-2);border-radius:var(--radius);touch-action:manipulation;user-select:none;box-shadow:var(--shadow-sm);background:var(--bg)}
+.plateau .sq{cursor:pointer}
+.plateau .sel{fill:#c8b45c;opacity:.6}
+.plateau .dernier{fill:#c8b45c;opacity:.35}
+
+/* ---------- panels ---------- */
+.panneau{display:none}
+.panneau.actif{display:block;animation:fadeIn var(--transition)}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+/* ---------- dialogs ---------- */
+.dlg-sync{border:none;border-radius:var(--radius-lg);background:var(--surface);color:var(--ink);padding:26px;max-width:560px;max-height:90vh;box-shadow:var(--shadow-lg)}
+.dlg-sync::backdrop{background:rgba(15,17,12,.45);backdrop-filter:blur(4px)}
+.dlg-sync h3{margin:0 0 6px;font-size:1.25rem;font-weight:800}
+
+/* ---------- banners ---------- */
+.bandeau{border-radius:var(--radius);padding:14px 18px;box-shadow:var(--shadow-sm)}
+.bandeau-sauvegarde,.bandeau-sync{border-radius:var(--radius);left:20px;right:20px;bottom:20px;max-width:none;padding:14px 18px;box-shadow:var(--shadow-md);animation:slideUp .35s cubic-bezier(.4,0,.2,1)}
+@keyframes slideUp{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+
+/* ---------- sync button ---------- */
+.b-sync{border-radius:20px;padding:5px 12px 5px 9px;font-size:11.5px;transition:all var(--transition)}
+.b-sync:hover{background:var(--surface-2);transform:scale(1.03)}
+
+/* ---------- mobile refinements ---------- */
+@media (max-width:699px){
+  header{box-shadow:none}
+  .bar{padding:10px 14px;gap:8px}
+  .logo{font-size:1.05rem}
+  .logo .pion{width:18px;height:18px}
+  nav button{padding:8px 6px;font-size:12px}
+  main{padding:20px 16px 80px}
+  .carte{padding:18px 20px}
+  .ligne-ctrl{flex-direction:column;align-items:stretch;gap:8px}
+  .ligne-ctrl > button{width:100%;text-align:center}
+  .plateau{max-width:none;width:100%}
+  .duo{grid-template-columns:1fr;gap:16px}
+  .bandeau-sauvegarde,.bandeau-sync{left:12px;right:12px;bottom:calc(60px + 12px + env(safe-area-inset-bottom))}
+}
+
+@media (max-width:420px){
+  main{padding:14px 12px 70px}
+  .carte{padding:14px 16px}
+  .bar{padding:8px 12px;gap:6px}
+  nav button{padding:7px 4px;font-size:11px}
+  .ligne-ctrl > button{width:100%}
+  input,select{font-size:16px}
+  .plateau{max-width:none;width:100%}
+  .duo{grid-template-columns:1fr;gap:14px}
+  nav button{font-size:11px;padding:6px 3px}
+}
+
+/* ---------- focus visible polish ---------- */
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}

@@ -1264,13 +1264,15 @@ function vueJour(dateISO) {
         el('span', { class: 'bilan-jour' }, tx('{0} partie(s) · {1}V {2}N {3}D', [dj.length, v, n, dj.length - v - n])),
         el('span', { class: 'trait' })));
     }
-    const r = p.score === 1 ? ['grn', tx('gagnée')] : (p.score === .5 ? ['', tx('nulle')] : ['red', tx('perdue')]);
+    const r = p.score === 1 ? ['w', tx('gagnée')] : (p.score === .5 ? ['d', tx('nulle')] : ['l', tx('perdue')]);
     lp.append(el('div', { class: 'item' },
       el('div', { class: 'haut' },
-        el('span', { class: 'tag ' + r[0] }, r[1]),
+        el('span', { class: 'result ' + r[0] }, {w:'W',d:'D',l:'L'}[r[0]]),
+        el('span', { class: 'tag' }, r[1]),
         el('span', { class: 'tag' }, p.couleur === 'w' ? tx('blancs') : tx('noirs')),
         siteDe(p) === 'lichess' ? el('span', { class: 'tag' }, 'Lichess') : null,
-        el('strong', {}, p.adversaire), el('span', { class: 'tag' }, String(p.eloAdv || '?')),
+        el('strong', {}, p.adversaire),
+        el('span', { class: 'rating' }, el('span', { class: 'dot' }), String(p.eloAdv || '?')),
         el('span', { class: 'quand' },
           new Date(p.fin * 1000).toLocaleDateString(I18N.locale, { weekday: 'short', day: 'numeric', month: 'short' })
           + ' · ' + new Date(p.fin * 1000).toLocaleTimeString(I18N.locale, { hour: '2-digit', minute: '2-digit' }))),
