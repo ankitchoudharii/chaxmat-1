@@ -56,38 +56,36 @@ jobs:
           if [ -d "/usr/local/lib/android/sdk" ]; then
             export ANDROID_HOME="/usr/local/lib/android/sdk"
             echo "ANDROID_HOME=$ANDROID_HOME" >> $GITHUB_ENV
-          elif [ -n "$ANDROID_HOME" ] && [ -d "$ANDROID_HOME" ]; then
-            echo "ANDROID_HOME already set: $ANDROID_HOME"
           else
             # Install Android SDK manually
             export ANDROID_HOME="$HOME/android-sdk"
-            mkdir -p "$ANDROID_HOME/cmdline-tools"
-            cd "$ANDROID_HOME/cmdline-tools"
+            mkdir -p "$ANDROID_HOME"
             
-            # Download command line tools
-            curl -fsSL https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -o tools.zip
-            unzip -q tools.zip
-            mv cmdline-tools latest
-            rm tools.zip
+            # Download and extract command line tools
+            curl -fsSL https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -o /tmp/tools.zip
+            unzip -q -d "$ANDROID_HOME" /tmp/tools.zip
+            rm /tmp/tools.zip
+            mv "$ANDROID_HOME/cmdline-tools" "$ANDROID_HOME/cmdline-tools/bin" 2>/dev/null || mkdir -p "$ANDROID_HOME/cmdline-tools/latest"
+            mv "$ANDROID_HOME/cmdline-tools/bin"/* "$ANDROID_HOME/cmdline-tools/latest/" 2>/dev/null || true
             
             export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
             
             # Accept licenses and install components
             yes | sdkmanager --licenses > /dev/null 2>&1 || true
-            sdkmanager "platform-tools" "build-tools;34.0.0" "platforms;android-34" || {
-              echo "Falling back to downloading specific build tools version"
+            sdkmanager "platform-tools" "build-tools;33.0.0" "platforms;android-34" || {
+              echo "Build tools 33.0.0 may not exist, trying 34.0.0"
               yes | sdkmanager --licenses 2>/dev/null || true
+              sdkmanager "build-tools;34.0.0" "platforms;android-34" || true
             }
           fi
           
-          # Set paths
+          # Set paths - find build tools
           if [ -d "$ANDROID_HOME/build-tools" ]; then
-            BT="$ANDROID_HOME/build-tools"/*
-            echo "$BT" >> $GITHUB_PATH
+            for bt in "$ANDROID_HOME"/build-tools/*; do
+              [ -d "$bt" ] && echo "$bt" >> $GITHUB_PATH
+            done
           fi
           echo "$ANDROID_HOME/platform-tools" >> $GITHUB_PATH
-          
-          # Export for later use
           echo "ANDROID_HOME=$ANDROID_HOME" >> $GITHUB_ENV
       
       - name: Decode keystore
@@ -150,11 +148,23 @@ jobs:
           javac -nowarn -Xlint:-options -source 8 -target 8 -bootclasspath "$ANDROID_JAR" -encoding UTF-8 \
             -d "$T/classes" $(find "$SRC/java" "$T/gen" -name "*.java")
           
-          echo "4/6 Dex (using d8)"
-          cd "$T/classes"
-          zip -q -r ../classes.zip .
-          cd "$T"
-          "$BUILD_TOOLS/d8" --min-api 24 --lib "$ANDROID_JAR" --output "$T/classes.dex" "$T/classes.zip"
+          echo "4/6 Dex"
+          # Use d8 properly - it expects input files as arguments, not a zip
+          # Collect all class files
+          find "$T/classes" -name "*.class" > /tmp/classfiles.txt
+          if [ -s /tmp/classfiles.txt ]; then
+            "$BUILD_TOOLS/d8" --lib "$ANDROID_JAR" --output "$T" $(cat /tmp/classfiles.txt)
+            if [ ! -f "$T/classes.dex" ]; then
+              # d8 might create it in a subdirectory
+              find "$T" -name "classes.dex" -exec mv {} "$T/" \;
+            fi
+          fi
+          
+          if [ ! -f "$T/classes.dex" ]; then
+            echo "ERROR: dex compilation failed"
+            exit 1
+          fi
+          
           (cd "$T" && "$BUILD_TOOLS/aapt" add base.apk classes.dex >/dev/null)
           
           echo "5/6 Alignement"
