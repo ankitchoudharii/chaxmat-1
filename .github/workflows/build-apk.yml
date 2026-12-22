@@ -151,7 +151,10 @@ jobs:
             -d "$T/classes" $(find "$SRC/java" "$T/gen" -name "*.java")
           
           echo "4/6 Dex (using d8)"
-          "$BUILD_TOOLS/d8" --min-api 24 --lib "$ANDROID_JAR" --output "$T/classes.dex" "$T/classes"
+          cd "$T/classes"
+          zip -q -r ../classes.zip .
+          cd "$T"
+          "$BUILD_TOOLS/d8" --min-api 24 --lib "$ANDROID_JAR" --output "$T/classes.dex" "$T/classes.zip"
           (cd "$T" && "$BUILD_TOOLS/aapt" add base.apk classes.dex >/dev/null)
           
           echo "5/6 Alignement"
