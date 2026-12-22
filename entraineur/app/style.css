@@ -94,14 +94,20 @@ h2{font-size:1.6rem;font-weight:800;margin:0 0 4px}
 
 /* ---------- contrôles ---------- */
 button.b{background:var(--accent);color:#fff;border:1px solid var(--accent);padding:9px 16px;
-  font-size:13px;border-radius:3px;cursor:pointer;letter-spacing:.02em}
+  font-size:13px;border-radius:3px;cursor:pointer;letter-spacing:.02em;
+  min-width:44px;min-height:44px;touch-action:manipulation}
 button.b:hover{background:var(--accent-2);border-color:var(--accent-2)}
 button.b[disabled]{opacity:.45;cursor:not-allowed}
-button.g{background:var(--surface);color:var(--ink-2);border:1px solid var(--line-2)}
+button.g{background:var(--surface);color:var(--ink-2);border:1px solid var(--line-2);
+  min-width:44px;min-height:44px;touch-action:manipulation}
 button.g:hover{background:var(--surface-2);color:var(--ink)}
 input,select{background:var(--surface);border:1px solid var(--line-2);color:var(--ink);
-  padding:8px 10px;font-size:13px;border-radius:3px}
+  padding:8px 10px;font-size:13px;border-radius:3px;
+  min-height:44px;touch-action:manipulation}
 input:focus,select:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+/* Pastilles de coups et petits liens : cible tactile ≥ 44 px même sur petit écran */
+button.mv,button.lien,button.puce,button.filtre-btn,button.lien-gaffe{
+  min-width:44px;min-height:44px;touch-action:manipulation}
 label.champ{display:flex;flex-direction:column;gap:5px;font-size:11px;letter-spacing:.08em;
   text-transform:uppercase;color:var(--muted);font-family:"JetBrains Mono",monospace}
 .ligne-ctrl{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin-bottom:18px}
@@ -989,4 +995,24 @@ button.filtre-btn.actif:hover{background:var(--accent-2);color:#fff;border-color
   .table-elo td:first-child{font-size:11.5px;line-height:1.25}
   .table-elo th:nth-child(5),.table-elo td:nth-child(5){padding-right:0}
   .table-elo .col-adv{display:none}
+}
+
+/* ---------- très petits écrans (< 420 px) ----------
+   On gagne de la place pour l'échiquier et les contrôles : moins de marge
+   autour du contenu, cartes un peu plus légères, et les étiquettes de champ
+   passent sur leur propre ligne pour ne pas rétrécir les saisies. */
+@media (max-width:420px){
+  main{padding:16px 12px 80px}
+  .carte{padding:14px 16px;margin-bottom:14px}
+  .bar{padding:8px 10px;gap:8px}
+  .ligne-ctrl{flex-direction:column;align-items:stretch;gap:8px;margin-bottom:12px}
+  .ligne-ctrl > button{width:100%;text-align:center}
+  label.champ{font-size:10.5px}
+  input,select{font-size:13px;padding:9px 10px}
+  /* L'échiquier occupe toute la largeur disponible, les cases restent
+     assez grandes pour être tapées au doigt. */
+  .plateau{max-width:none;width:100%}
+  .duo{grid-template-columns:1fr;gap:16px}
+  .jeu-nav{max-width:none}
+  nav button{font-size:11.5px;padding:6px 10px}
 }

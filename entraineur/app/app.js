@@ -4697,6 +4697,19 @@ function brancherImport() {
   });
 }
 
+/* Reçoit un PGN envoyé à l'appli depuis l'extérieur (ouvrir un fichier .pgn,
+   partage Android). Passe à l'onglet éditeur, ouvre l'import et colle le
+   texte ; l'utilisateur clique ensuite sur « Analyser ». */
+window.androidPgnRecu = function (texte) {
+  if (!texte || !texte.trim()) return;
+  onglet('editeur');
+  const zone = $('#ed-zone-import');
+  const area = $('#ed-pgn-texte');
+  zone.hidden = false;
+  area.value = texte;
+  area.focus();
+};
+
 function analyserImport(nomFichier) {
   const texte = $('#ed-pgn-texte').value.trim();
   const ap = $('#ed-apercu'); ap.innerHTML = ''; IMP = null;

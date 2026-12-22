@@ -81,6 +81,9 @@ public class MainActivity extends Activity {
     private volatile String hotePage = HOTE;
     private ValueCallback<Uri[]> choixFichier;
     private String exportTexte;
+    /* PGN reçu par un intent externe (ouvrir un .pgn / partage) : délivré à la
+       page dès qu'elle a fini de charger, via fenêtre androidPgnRecu(). */
+    private String pgnARecuperer;
 
     @Override
     protected void onCreate(Bundle etat) {
@@ -103,6 +106,7 @@ public class MainActivity extends Activity {
 
         if (etat != null) web.restoreState(etat);
         if (web.getUrl() == null) web.loadUrl(ACCUEIL);
+        gererIntentRecu(getIntent());
         if (getIntent() != null && actionMaj().equals(getIntent().getAction())) etatInstallation(getIntent());
     }
 
@@ -110,7 +114,42 @@ public class MainActivity extends Activity {
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
+        gererIntentRecu(intent);
         if (intent != null && actionMaj().equals(intent.getAction())) etatInstallation(intent);
+    }
+
+    /* Récupère un PGN arrivé par un intent externe (ouvrir un .pgn, partage).
+       Le texte est délivré à la page dès qu'elle a fini de charger. */
+    private void gererIntentRecu(Intent intent) {
+        if (intent == null) return;
+        String action = intent.getAction();
+        String texte = null;
+        if (Intent.ACTION_SEND.equals(action) || Intent.ACTION_VIEW.equals(action)) {
+            if (Intent.ACTION_SEND.equals(action)) {
+                texte = intent.getStringExtra(Intent.EXTRA_TEXT);
+            }
+            if (texte == null || texte.length() < 5) {
+                Uri u = intent.getData();
+                if (u != null) {
+                    try (InputStream in = getContentResolver().openInputStream(u)) {
+                        if (in != null) texte = lireTout(in);
+                    } catch (IOException e) {
+                        /* URI illisible : on tente le chemin en dernier recours */
+                        texte = null;
+                    }
+                }
+            }
+        }
+        if (texte != null && texte.length() >= 5) pgnARecuperer = texte;
+    }
+
+    /* Lit un flux entièrement en mémoire (PGN : quelques ko au plus). */
+    private static String lireTout(InputStream in) throws IOException {
+        StringBuilder sb = new StringBuilder();
+        byte[] b = new byte[8192];
+        int n;
+        while ((n = in.read(b)) > 0) sb.append(new String(b, 0, n, UTF8));
+        return sb.toString();
     }
 
     @Override
@@ -485,6 +524,17 @@ public class MainActivity extends Activity {
         @Override
         public void onPageStarted(WebView v, String url, android.graphics.Bitmap icone) {
             hotePage = url == null ? null : Uri.parse(url).getHost();
+        }
+
+        @Override
+        public void onPageFinished(WebView v, String url) {
+            /* Délivre le PGN reçu par un intent externe à la page, une seule fois. */
+            String texte = pgnARecuperer;
+            if (texte != null && texte.length() > 0) {
+                pgnARecuperer = null;
+                js("try{window.pgnARecuperer=" + JSONObject.quote(texte)
+                    + ";if(typeof androidPgnRecu==='function')androidPgnRecu(window.pgnARecuperer)}catch(e){}");
+            }
         }
     }
 
