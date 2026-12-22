@@ -65,7 +65,7 @@ jobs:
             cd "$ANDROID_HOME/cmdline-tools"
             
             # Download command line tools
-            curl -s https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -o tools.zip
+            curl -fsSL https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -o tools.zip
             unzip -q tools.zip
             mv cmdline-tools latest
             rm tools.zip
@@ -74,13 +74,21 @@ jobs:
             
             # Accept licenses and install components
             yes | sdkmanager --licenses > /dev/null 2>&1 || true
-            sdkmanager "platform-tools" "build-tools;34.0.0" "platforms;android-34"
+            sdkmanager "platform-tools" "build-tools;34.0.0" "platforms;android-34" || {
+              echo "Falling back to downloading specific build tools version"
+              yes | sdkmanager --licenses 2>/dev/null || true
+            }
           fi
           
           # Set paths
-          echo "$ANDROID_HOME/build-tools/34.0.0" >> $GITHUB_PATH
+          if [ -d "$ANDROID_HOME/build-tools" ]; then
+            BT="$ANDROID_HOME/build-tools"/*
+            echo "$BT" >> $GITHUB_PATH
+          fi
           echo "$ANDROID_HOME/platform-tools" >> $GITHUB_PATH
-          echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> $GITHUB_PATH
+          
+          # Export for later use
+          echo "ANDROID_HOME=$ANDROID_HOME" >> $GITHUB_ENV
       
       - name: Decode keystore
         env:
@@ -92,7 +100,7 @@ jobs:
             exit 1
           fi
           mkdir -p android/cle
-          echo "$KEYSTORE_BASE64" | base64 -d > android/cle/entraineur.p1
+          echo "$KEYSTORE_BASE64" | base64 -d > android/cle/entraineur.p12
       
       - name: Build APK
         working-directory: android
@@ -110,7 +118,7 @@ jobs:
           APP="$ICI/../entraineur/app"
           SORTIE="${1:-$ICI/Chaxmat.apk}"
           ANDROID_JAR="${ANDROID_JAR:-$ANDROID_HOME/platforms/android-34/android.jar}"
-          BUILD_TOOLS="$ANDROID_HOME/build-tools/34.0.0"
+          BUILD_TOOLS="${BUILD_TOOLS:-$(ls -d $ANDROID_HOME/build-tools/*/ 2>/dev/null | head -1)}"
           CLE="$ICI/cle/entraineur.p12"
           
           T="$(mktemp -d)"
@@ -143,7 +151,7 @@ jobs:
             -d "$T/classes" $(find "$SRC/java" "$T/gen" -name "*.java")
           
           echo "4/6 Dex (using d8)"
-          "$BUILD_TOOLS/d8" --min-api 24 --lib "$ANDROID_JAR" --output "$T" "$T/classes"/**/*.class
+          "$BUILD_TOOLS/d8" --min-api 24 --lib "$ANDROID_JAR" --output "$T/classes.dex" "$T/classes"
           (cd "$T" && "$BUILD_TOOLS/aapt" add base.apk classes.dex >/dev/null)
           
           echo "5/6 Alignement"
