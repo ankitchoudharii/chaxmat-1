@@ -1,1197 +1,757 @@
-:root{
-  /* chess.com dark theme */
-  --bg:#302e2b; --surface:#262421; --surface-2:#3d3a36; --sunk:#211f1c;
-  --mq-cle:rgba(240,180,41,.65); --mq-danger:rgba(207,74,74,.6);
-  --ink:#ffffff; --ink-2:#c8c8c8; --muted:#8a8a8a; --line:#3d3a36; --line-2:#4a4744;
-  --accent:#769656; --accent-2:#85a663; --accent-soft:#3d4a2e;
-  --danger:#cf4a4a; --danger-soft:#4a2424;
-  --amber:#f0b429; --amber-soft:#4a3a1a;
-  --info:#5a9fd4;
-  --board-light:#f0d9b5; --board-dark:#b58863;
-  --shadow:0 2px 8px rgba(0,0,0,.4);
-  color-scheme:dark;
-  --radius:8px; --radius-sm:6px; --radius-lg:12px;
-  --transition:150ms cubic-bezier(.4,0,.2,1);
-  --transition-fast:100ms cubic-bezier(.4,0,.2,1);
-  --shadow-sm:0 1px 3px rgba(0,0,0,.3),0 2px 6px -2px rgba(0,0,0,.2);
-  --shadow-md:0 4px 12px -4px rgba(0,0,0,.4),0 8px 24px -14px rgba(0,0,0,.5);
-  --shadow-lg:0 12px 32px -12px rgba(0,0,0,.5),0 20px 48px -20px rgba(0,0,0,.6);
-  --ink-3:#9a9a9a;
-}
-/* always dark — chess.com has no light mode */
-*{box-sizing:border-box}
-[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);
-  font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:15px;line-height:1.5;
-  -webkit-font-smoothing:antialiased}
-h1,h2,h3,.display{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
-  text-wrap:balance;letter-spacing:-.01em;font-weight:700}
-.mono,.num,.eyebrow,.tag,.mv,th,button,input,select{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace}
-.defs{position:absolute;width:0;height:0;overflow:hidden}
+/* ==========================================================================
+   CHAXMAT — Complete UI Redesign (chess.com-inspired dark theme)
+   All IDs/classes preserved — JS keeps working. Only visual layer changed.
+   ========================================================================== */
 
-/* ---------- shell ---------- */
-header{border-bottom:1px solid var(--line);background:var(--surface);position:sticky;top:0;z-index:20;box-shadow:var(--shadow-sm)}
-html{scroll-padding-top:76px}
-.bar{max-width:1280px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-.logo{font-family:system-ui,-apple-system,sans-serif;font-weight:800;font-size:1.2rem;letter-spacing:-.02em;
-  display:flex;align-items:center;gap:10px;color:var(--ink)}
-.logo .pion{width:22px;height:22px;display:block}
+/* ---------- CSS VARIABLES — Design Tokens ---------- */
+:root{
+  /* Brand colors — chess.com palette */
+  --color-bg:#1c1c1c;
+  --color-surface:#2d2d2d;
+  --color-surface-elev:#3a3a3a;
+  --color-surface-hover:#404040;
+  --color-border:#3d3d3d;
+  --color-border-focus:#769656;
+  --color-text:#ffffff;
+  --color-text-sec:#b3b3b3;
+  --color-text-muted:#7a7a7a;
+  --color-text-disabled:#4a4a4a;
+
+  /* Accent (primary brand — chess.com green) */
+  --color-accent:#769656;
+  --color-accent-hover:#8ba866;
+  --color-accent-active:#5e7a44;
+  --color-accent-bg:rgba(118,150,86,0.12);
+  --color-accent-border:rgba(118,150,86,0.35);
+
+  /* Secondary */
+  --color-secondary:#6a6a6a;
+  --color-secondary-hover:#7a7a7a;
+
+  /* Status colors */
+  --color-success:#769656;
+  --color-success-bg:rgba(118,150,86,0.15);
+  --color-warning:#f0b429;
+  --color-warning-bg:rgba(240,180,41,0.15);
+  --color-danger:#cf4a4a;
+  --color-danger-bg:rgba(207,74,74,0.15);
+  --color-info:#5a9fd4;
+  --color-info-bg:rgba(90,159,212,0.15);
+
+  /* Chess board colors (wood) */
+  --board-light:#e8d9c2;
+  --board-dark:#8a6d4e;
+  --board-border:#5d4534;
+  --square-selected:rgba(240,180,41,0.45);
+  --square-last-move:rgba(196,164,132,0.35);
+  --square-check:rgba(207,74,74,0.5);
+  --square-legal:rgba(0,0,0,0.35);
+  --piece-shadow:rgba(0,0,0,0.4);
+
+  /* Rating colors by Elo range */
+  --rating-unrated:#8a8a8a;
+  --rating-beginner:#a9a9a9;
+  --rating-intermediate:#8a6d4e;
+  --rating-expert:#c9a227;
+  --rating-master:#5a9fd4;
+
+  /* Layout tokens */
+  --radius-sm:6px;
+  --radius-md:8px;
+  --radius-lg:12px;
+  --radius-xl:16px;
+  --radius-full:9999px;
+
+  --shadow-sm:0 1px 2px rgba(0,0,0,0.3);
+  --shadow-md:0 4px 12px rgba(0,0,0,0.4);
+  --shadow-lg:0 8px 24px rgba(0,0,0,0.5);
+  --shadow-xl:0 16px 48px rgba(0,0,0,0.6);
+
+  --transition-fast:100ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition:150ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-slow:250ms cubic-bezier(0.4, 0, 0.2, 1);
+
+  --space-xs:4px;
+  --space-sm:8px;
+  --space-md:12px;
+  --space-lg:16px;
+  --space-xl:24px;
+  --space-xxl:32px;
+
+  --header-height:64px;
+  --nav-h-mobile:64px;
+
+  color-scheme:dark;
+}
+
+/* ---------- Base Reset & Typography ---------- */
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+
+html{scroll-behavior:smooth;-webkit-tap-highlight-color:transparent}
+
+body{
+  margin:0;
+  background:var(--color-bg);
+  color:var(--color-text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Oxygen,Ubuntu,sans-serif;
+  font-size:14px;
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+
+h1,h2,h3,h4,h5,h6,.display{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Oxygen,Ubuntu,sans-serif;
+  font-weight:700;
+  letter-spacing:-0.01em;
+  color:var(--color-text);
+}
+
+h2{font-size:1.5rem;margin:0 0 8px}
+h3{font-size:1.125rem;margin:0 0 6px;font-weight:600}
+h4{font-size:1rem;margin:0 0 4px}
+
+.mono,.num,.tag,.mv,th,button,input,select{
+  font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+
+/* ---------- Eyebrow / Section Labels ---------- */
+.eyebrow{
+  font-size:10px;
+  font-weight:600;
+  letter-spacing:0.14em;
+  text-transform:uppercase;
+  color:var(--color-text-muted);
+  margin-bottom:6px;
+  display:block;
+}
+
+/* ---------- Shell / Header ---------- */
+header{
+  position:sticky;
+  top:0;
+  z-index:50;
+  background:var(--color-surface);
+  border-bottom:1px solid var(--color-border);
+  box-shadow:var(--shadow-sm);
+  height:var(--header-height);
+}
+
+html{scroll-padding-top:calc(var(--header-height) + 8px)}
+
+.bar{
+  max-width:1280px;
+  margin:0 auto;
+  padding:0 20px;
+  display:flex;
+  align-items:center;
+  gap:16px;
+  height:100%;
+}
+
+.logo{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Oxygen,Ubuntu,sans-serif;
+  font-weight:800;
+  font-size:1.15rem;
+  letter-spacing:-0.02em;
+  color:var(--color-text);
+  text-decoration:none;
+}
+
+.logo .pion{width:22px;height:22px}
+
 nav{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
-nav button{background:none;border:none;color:var(--ink-2);padding:10px 16px;
-  font-size:13px;letter-spacing:.02em;cursor:pointer;border-radius:var(--radius-sm);min-height:44px;
-  transition:background var(--transition),color var(--transition)}
-nav button:hover{background:var(--surface-2);color:var(--ink)}
-nav button[aria-selected="true"]{background:var(--accent);color:#fff}
-nav button[aria-selected="true"]:hover{background:var(--accent-2)}
+
+nav button{
+  background:none;
+  border:none;
+  color:var(--color-text-sec);
+  padding:10px 16px;
+  font-size:13px;
+  font-weight:500;
+  letter-spacing:0.02em;
+  cursor:pointer;
+  border-radius:var(--radius-md);
+  min-height:40px;
+  transition:background var(--transition-fast),color var(--transition-fast);
+}
+
+nav button:hover{
+  background:var(--color-surface-hover);
+  color:var(--color-text);
+}
+
+nav button[aria-selected="true"]{
+  background:var(--color-accent-bg);
+  color:var(--color-accent);
+}
+
+nav button[aria-selected="true"]:hover{
+  background:var(--color-accent-bg);
+}
+
 nav button .ic,nav button .court{display:none}
-nav button .pastille{display:inline-block;min-width:18px;padding:0 5px;margin-left:6px;border-radius:9px;
-  background:var(--danger);color:#fff;font-size:10px;line-height:18px;text-align:center;font-weight:700}
-main{max-width:1280px;margin:0 auto;padding:24px 20px 90px}
-/* Sur téléphone (< 700 px), l'en-tête reste compact en haut (logo, synchro,
-   langue, son) et les six onglets passent en barre fixe en bas, à portée de
-   pouce. Quand un champ de saisie a le focus (clavier virtuel ouvert), la
-   barre s'efface puis revient dès que le focus quitte le champ. Les règles
-   visent nav[role="tablist"] : le sommaire d'une leçon est aussi un <nav>,
-   et ne doit pas devenir une seconde barre fixe. */
+nav button .pastille{
+  display:inline-block;
+  min-width:18px;
+  height:18px;
+  padding:0 5px;
+  margin-left:6px;
+  border-radius:9px;
+  background:var(--color-danger);
+  color:#fff;
+  font-size:10px;
+  line-height:18px;
+  text-align:center;
+  font-weight:700;
+}
+
+main{
+  max-width:1280px;
+  margin:0 auto;
+  padding:24px 20px calc(var(--nav-h-mobile) + 40px);
+}
+
+/* ---------- Cards ---------- */
+.carte{
+  background:var(--color-surface);
+  border:1px solid var(--color-border);
+  border-radius:var(--radius-lg);
+  padding:24px;
+  margin-bottom:20px;
+  box-shadow:var(--shadow-sm);
+  transition:box-shadow var(--transition),border-color var(--transition);
+}
+
+.carte:hover{
+  border-color:var(--color-border-focus);
+  box-shadow:var(--shadow-md);
+}
+
+.carte h3{
+  margin:0 0 12px;
+  font-size:1.1rem;
+  font-weight:700;
+  letter-spacing:-0.01em;
+}
+
+/* ---------- Buttons ---------- */
+button.b{
+  background:var(--color-accent);
+  color:#fff;
+  border:none;
+  padding:10px 20px;
+  font-size:13px;
+  font-weight:600;
+  border-radius:var(--radius-md);
+  cursor:pointer;
+  letter-spacing:0.02em;
+  min-width:44px;
+  min-height:44px;
+  touch-action:manipulation;
+  transition:background var(--transition-fast),transform var(--transition-fast),box-shadow var(--transition-fast);
+  box-shadow:0 1px 2px rgba(0,0,0,0.3);
+}
+
+button.b:hover{
+  background:var(--color-accent-hover);
+  transform:translateY(-1px);
+  box-shadow:var(--shadow-sm);
+}
+
+button.b:active{
+  transform:translateY(0);
+  box-shadow:none;
+}
+
+button.b[disabled]{
+  opacity:0.5;
+  cursor:not-allowed;
+  transform:none;
+  box-shadow:none;
+}
+
+button.g{
+  background:var(--color-surface-elev);
+  color:var(--color-text);
+  border:1px solid var(--color-border);
+  min-width:44px;
+  min-height:44px;
+  touch-action:manipulation;
+  padding:10px 20px;
+  font-size:13px;
+  font-weight:500;
+  border-radius:var(--radius-md);
+  cursor:pointer;
+  transition:background var(--transition-fast),border-color var(--transition-fast),color var(--transition-fast),transform var(--transition-fast);
+}
+
+button.g:hover{
+  background:var(--color-surface-hover);
+  border-color:var(--color-border-focus);
+  color:var(--color-text);
+}
+
+button.g:active{transform:scale(0.97)}
+button.b,button.g{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Oxygen,Ubuntu,sans-serif}
+
+/* ---------- Inputs & Forms ---------- */
+input,select{
+  background:var(--color-surface-elev);
+  border:1px solid var(--color-border);
+  color:var(--color-text);
+  padding:10px 12px;
+  font-size:13px;
+  border-radius:var(--radius-md);
+  min-height:44px;
+  touch-action:manipulation;
+  transition:border-color var(--transition-fast),box-shadow var(--transition-fast),background var(--transition-fast);
+}
+
+input:focus,select:focus{
+  border-color:var(--color-border-focus);
+  box-shadow:0 0 0 3px rgba(118,150,86,0.2);
+  outline:none;
+}
+
+label.champ{
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  font-size:11px;
+  font-weight:600;
+  letter-spacing:0.08em;
+  text-transform:uppercase;
+  color:var(--color-text-muted);
+  font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+
+.ligne-ctrl{
+  display:flex;
+  gap:10px;
+  align-items:flex-end;
+  flex-wrap:wrap;
+  margin-bottom:16px;
+}
+
+/* ---------- Messages / Alerts ---------- */
+.msg{
+  padding:12px 16px;
+  border:1px solid var(--color-border);
+  background:var(--color-surface-elev);
+  margin:12px 0;
+  font-size:13px;
+  border-radius:var(--radius-md);
+  box-shadow:var(--shadow-sm);
+  animation:msgIn var(--transition);
+}
+
+@keyframes msgIn{
+  from{opacity:0;transform:translateY(6px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+.msg.ok{
+  background:var(--color-success-bg);
+  border-color:var(--color-success);
+  color:var(--color-success);
+}
+
+.msg.ko{
+  background:var(--color-danger-bg);
+  border-color:var(--color-danger);
+  color:var(--color-danger);
+}
+
+.msg.info{
+  background:var(--color-info-bg);
+  border-color:var(--color-info);
+  color:var(--color-info);
+}
+
+/* ---------- Badges / Tags ---------- */
+.tag{
+  font-size:10px;
+  font-weight:600;
+  letter-spacing:0.06em;
+  text-transform:uppercase;
+  padding:4px 8px;
+  border-radius:var(--radius-sm);
+  background:var(--color-surface-elev);
+  color:var(--color-text-sec);
+  display:inline-block;
+  border:1px solid var(--color-border);
+}
+
+.tag.red{background:var(--color-danger-bg);color:var(--color-danger);border-color:var(--color-danger)}
+.tag.grn{background:var(--color-success-bg);color:var(--color-success);border-color:var(--color-success)}
+.tag.amb{background:var(--color-warning-bg);color:var(--color-warning);border-color:var(--color-warning)}
+
+/* ---------- Result Chips (W/D/L) ---------- */
+.result{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-width:26px;
+  height:26px;
+  border-radius:7px;
+  font-family:"JetBrains Mono",monospace;
+  font-size:12px;
+  font-weight:800;
+  letter-spacing:0.02em;
+}
+
+.result.w{background:var(--color-success-bg);color:var(--color-success);border:1px solid var(--color-success)}
+.result.d{background:var(--color-warning-bg);color:var(--color-warning);border:1px solid var(--color-warning)}
+.result.l{background:var(--color-danger-bg);color:var(--color-danger);border:1px solid var(--color-danger)}
+
+/* ---------- Rating Badges ---------- */
+.rating{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:5px 10px;
+  border-radius:var(--radius-full);
+  background:var(--color-surface-elev);
+  border:1px solid var(--color-border);
+  font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  font-size:12px;
+  font-weight:700;
+  color:var(--color-text-sec);
+}
+
+.rating .dot{
+  width:8px;height:8px;border-radius:50%;
+  background:var(--color-accent);
+  box-shadow:0 0 0 1px var(--color-surface);
+}
+
+.rating.unrated .dot{background:var(--rating-unrated)}
+.rating.beginner .dot{background:var(--rating-beginner)}
+.rating.intermediate .dot{background:var(--rating-intermediate)}
+.rating.expert .dot{background:var(--rating-expert)}
+.rating.master .dot{background:var(--rating-master)}
+
+/* ---------- Move Notation ---------- */
+.mv{
+  font-family:"JetBrains Mono",monospace;
+  font-weight:600;
+  background:var(--color-surface-elev);
+  border:1px solid var(--color-border);
+  padding:0.1em 0.4em;
+  border-radius:var(--radius-sm);
+  font-size:0.87em;
+  white-space:nowrap;
+}
+
+button.mv{cursor:pointer;color:var(--color-text);margin:0;line-height:inherit}
+button.mv:hover{border-color:var(--color-accent);color:var(--color-accent);background:var(--color-accent-bg)}
+button.mv.bad{color:var(--danger);border-color:var(--danger)}
+button.mv.bad:hover{border-color:var(--color-danger);color:var(--color-danger);background:var(--color-danger-bg)}
+button.mv.good{color:var(--color-accent);border-color:var(--color-accent)}
+button.mv.good:hover{border-color:var(--color-accent-hover);color:var(--color-accent-hover);background:var(--color-accent-bg)}
+button.mv.courant{outline:2px solid var(--color-accent);outline-offset:1px}
+
+/* ---------- Lists / Items ---------- */
+.item{
+  border:1px solid var(--color-border);
+  background:var(--color-surface);
+  padding:16px 18px;
+  margin-bottom:10px;
+  border-radius:var(--radius-lg);
+  box-shadow:var(--shadow-sm);
+  transition:box-shadow var(--transition),border-color var(--transition);
+}
+
+.item:hover{
+  border-color:var(--color-border-focus);
+  box-shadow:var(--shadow-md);
+}
+
+.item .haut{
+  display:flex;
+  gap:10px;
+  align-items:center;
+  flex-wrap:wrap;
+  margin-bottom:8px;
+}
+
+.item p{margin:0.35em 0;font-size:0.94rem;line-height:1.5}
+.item .quand{
+  margin-left:auto;
+  font-size:11.5px;
+  color:var(--color-text-muted);
+  font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+
+.vide{
+  color:var(--color-text-muted);
+  font-size:14px;
+  padding:48px 20px;
+  text-align:center;
+  border:1px dashed var(--color-border);
+  border-radius:var(--radius-lg);
+  background:var(--color-surface-elev);
+}
+
+/* ---------- Empty State ---------- */
+.empty{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:14px;
+  padding:64px 20px;
+  color:var(--color-text-muted);
+  text-align:center;
+}
+
+.empty .ico{
+  width:64px;height:64px;
+  border-radius:16px;
+  background:var(--color-surface-elev);
+  border:1px solid var(--color-border);
+  display:grid;
+  place-items:center;
+  font-size:32px;
+  color:var(--color-text-muted);
+}
+
+.empty h3{margin:0;font-size:1.2rem;color:var(--color-text)}
+.empty p{margin:4px 0 0;font-size:14px;max-width:320px;line-height:1.55}
+
+/* ---------- Chess Board ---------- */
+.plateau{
+  width:100%;
+  max-width:560px;
+  aspect-ratio:1;
+  display:block;
+  border:1px solid var(--board-border);
+  border-radius:var(--radius-lg);
+  touch-action:manipulation;
+  user-select:none;
+  box-shadow:var(--shadow-lg);
+  background:var(--board-light);
+}
+
+.plateau .sq{cursor:pointer}
+.plateau .sel{fill:#f0b429;opacity:0.5}
+.plateau .dernier{fill:#c4a484;opacity:0.4}
+.plateau .err{fill:var(--color-danger);opacity:0.5}
+
+/* ---------- Panels ---------- */
+.panneau{display:none}
+.panneau.actif{
+  display:block;
+  animation:fadeIn var(--transition);
+}
+
+@keyframes fadeIn{
+  from{opacity:0}
+  to{opacity:1}
+}
+
+/* ---------- Dialogs ---------- */
+.dlg-sync{
+  border:none;
+  border-radius:var(--radius-xl);
+  background:var(--color-surface);
+  color:var(--color-text);
+  padding:32px;
+  max-width:560px;
+  max-height:90vh;
+  box-shadow:var(--shadow-xl);
+}
+
+.dlg-sync::backdrop{
+  background:rgba(0,0,0,0.6);
+  backdrop-filter:blur(6px);
+}
+
+.dlg-sync h3{
+  margin:0 0 8px;
+  font-size:1.25rem;
+  font-weight:800;
+}
+
+/* ---------- Banners / Notifications ---------- */
+.bandeau{
+  border-radius:var(--radius-lg);
+  padding:14px 18px;
+  box-shadow:var(--shadow-md);
+}
+
+.bandeau-sauvegarde,.bandeau-sync{
+  border-radius:var(--radius-lg);
+  left:20px;right:20px;bottom:20px;
+  max-width:none;
+  padding:14px 18px;
+  box-shadow:var(--shadow-lg);
+  animation:slideUp 0.35s cubic-bezier(0.4,0,0.2,1);
+}
+
+@keyframes slideUp{
+  from{transform:translateY(20px);opacity:0}
+  to{transform:translateY(0);opacity:1}
+}
+
+/* ---------- Sync Button ---------- */
+.b-sync{
+  border-radius:20px;
+  padding:5px 12px 5px 9px;
+  font-size:11.5px;
+  transition:all var(--transition);
+}
+
+.b-sync:hover{
+  background:var(--color-surface-hover);
+  transform:scale(1.02);
+}
+
+/* ---------- Statistics Tiles ---------- */
+.stat{background:var(--color-surface-elev);padding:16px;border-radius:var(--radius-lg)}
+.stat .k{
+  font-size:10px;
+  font-weight:600;
+  letter-spacing:0.08em;
+  text-transform:uppercase;
+  color:var(--color-text-muted);
+  font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+.stat .v{
+  font-size:1.75rem;
+  font-weight:700;
+  margin-top:6px;
+  line-height:1;
+  font-variant-numeric:tabular-nums;
+  font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+.stat .n{
+  font-size:12px;
+  color:var(--color-text-muted);
+  margin-top:4px;
+}
+.up{color:var(--color-success)}.down{color:var(--color-danger)}
+
+/* ---------- Mobile Bottom Navigation ---------- */
 @media (max-width:699px){
-  :root{--nav-h:58px}
-  header{position:static}
+  :root{--nav-h:64px}
+  header{position:static;box-shadow:none}
   html{scroll-padding-top:8px;scroll-padding-bottom:calc(var(--nav-h) + 12px + env(safe-area-inset-bottom))}
-  .bar{padding:8px 12px;gap:6px}
+  .bar{padding:0 14px;gap:10px}
   .logo{font-size:1rem}
-  main{padding-bottom:calc(var(--nav-h) + 24px + env(safe-area-inset-bottom))}
-  nav[role="tablist"]{position:fixed;left:0;right:0;bottom:0;z-index:40;margin-left:0;width:100%;
-    display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;
-    background:var(--surface);border-top:1px solid var(--line);
-    box-shadow:0 -4px 16px -10px rgba(0,0,0,.32);
-    padding-bottom:env(safe-area-inset-bottom)}
-  nav[role="tablist"] button{position:relative;display:flex;flex-direction:column;align-items:center;
-    justify-content:center;gap:3px;min-width:0;min-height:var(--nav-h);padding:6px 2px 5px;
-    border:0;border-top:2px solid transparent;border-radius:0;background:none;
-    color:var(--ink-2);touch-action:manipulation;user-select:none}
-  nav[role="tablist"] button:focus-visible{outline-offset:-2px}
-  nav[role="tablist"] button[aria-selected="true"]{background:var(--accent-soft);color:var(--accent-2);
-    border:0;border-top:2px solid var(--accent);font-weight:700}
+  .logo .pion{width:18px;height:18px}
+  main{padding:20px 16px calc(var(--nav-h) + 24px + env(safe-area-inset-bottom))}
+  nav[role="tablist"]{
+    position:fixed;
+    left:0;right:0;bottom:0;
+    z-index:60;
+    margin-left:0;
+    width:100%;
+    display:grid;
+    grid-template-columns:repeat(6,minmax(0,1fr));
+    gap:0;
+    background:var(--color-surface);
+    border-top:1px solid var(--color-border);
+    box-shadow:0 -4px 16px -10px rgba(0,0,0,0.5);
+    padding-bottom:env(safe-area-inset-bottom);
+  }
+  nav[role="tablist"] button{
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:3px;
+    min-width:0;
+    min-height:var(--nav-h);
+    padding:6px 2px 5px;
+    border:0;
+    border-top:2px solid transparent;
+    border-radius:0;
+    background:none;
+    color:var(--color-text-muted);
+    touch-action:manipulation;
+    user-select:none;
+    font-size:11px;
+  }
+  nav[role="tablist"] button:hover{
+    background:var(--color-surface-hover);
+    color:var(--color-text);
+  }
+  nav[role="tablist"] button[aria-selected="true"]{
+    background:transparent;
+    color:var(--color-accent);
+    border-top:2px solid var(--color-accent);
+    font-weight:700;
+  }
+  nav[role="tablist"] button[aria-selected="true"]:hover{background:transparent}
   nav[role="tablist"] button .long{display:none}
   nav[role="tablist"] button .ic{display:block;width:22px;height:22px;flex:0 0 auto}
-  nav[role="tablist"] button .court{display:block;font-size:10px;line-height:1.4;letter-spacing:0;
-    max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  nav[role="tablist"] button .pastille{position:absolute;top:4px;left:calc(50% + 4px);margin:0;
-    min-width:15px;height:15px;padding:0 3.5px;border-radius:8px;font-size:9.5px;
-    line-height:15px;box-shadow:0 0 0 1.5px var(--surface)}
-  nav[role="tablist"] button[aria-selected="true"] .pastille{box-shadow:0 0 0 1.5px var(--accent-soft)}
-  body:has(input:not([type="checkbox" i]):not([type="radio" i]):not([type="range" i]):not([type="file" i]):not([type="button" i]):not([type="submit" i]):not([type="reset" i]):focus,textarea:focus,[contenteditable]:focus) nav[role="tablist"]{display:none}
-}
-@media (max-width:699px) and (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]) nav[role="tablist"]{box-shadow:0 -4px 18px -8px rgba(0,0,0,.7)}
-}
-.panneau{display:none}
-.panneau.actif{display:block;animation:fadeIn var(--transition)}
-@keyframes fadeIn{from{opacity:0}to{opacity:1}}
-h2{font-size:1.6rem;font-weight:700;margin:0 0 6px;letter-spacing:-.01em}
-.sous{color:var(--muted);font-size:14px;margin:0 0 22px;line-height:1.5}
-
-/* ---------- contrôles ---------- */
-button.b{background:var(--accent);color:#fff;border:none;padding:10px 18px;
-  font-size:13px;border-radius:var(--radius-sm);cursor:pointer;letter-spacing:.02em;
-  min-width:44px;min-height:44px;touch-action:manipulation;
-  transition:background var(--transition),transform var(--transition-fast),box-shadow var(--transition);
-  box-shadow:0 1px 2px rgba(0,0,0,.2)}
-button.b:hover{background:var(--accent-2);transform:translateY(-1px);box-shadow:var(--shadow-sm)}
-button.b:active{transform:translateY(0);box-shadow:none}
-button.b[disabled]{opacity:.55;cursor:not-allowed;transform:none;box-shadow:none}
-button.g{background:var(--surface-2);color:var(--ink-2);border:1px solid var(--line);
-  min-width:44px;min-height:44px;touch-action:manipulation;
-  transition:background var(--transition),border-color var(--transition),color var(--transition)}
-button.g:hover{background:var(--line-2);color:var(--ink);border-color:var(--line-2)}
-button.g:active{transform:scale(.985)}
-input,select{background:var(--sunk);border:1px solid var(--line);color:var(--ink);
-  padding:10px 12px;font-size:13px;border-radius:var(--radius-sm);
-  min-height:44px;touch-action:manipulation;
-  transition:border-color var(--transition),box-shadow var(--transition)}
-input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);outline:none}
-input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-/* Pastilles de coups et petits liens : cible tactile ≥ 44 px même sur petit écran */
-button.mv,button.lien,button.puce,button.filtre-btn,button.lien-gaffe{
-  min-width:44px;min-height:44px;touch-action:manipulation}
-label.champ{display:flex;flex-direction:column;gap:5px;font-size:11px;letter-spacing:.08em;
-  text-transform:uppercase;color:var(--muted);font-family:"JetBrains Mono",monospace}
-.ligne-ctrl{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin-bottom:18px}
-
-/* ---------- cartes ---------- */
-.carte{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin-bottom:18px;box-shadow:var(--shadow-sm);transition:box-shadow var(--transition),border-color var(--transition)}
-.carte:hover{border-color:var(--line-2);box-shadow:var(--shadow-md)}
-.carte h3{margin:0 0 10px;font-size:1.06rem;font-weight:700;letter-spacing:-.01em}
-.grille{display:grid;gap:1px;background:var(--line);border:1px solid var(--line);margin-bottom:22px;
-  grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
-.stat{background:var(--surface);padding:14px 15px}
-.stat .k{font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);
-  font-family:"JetBrains Mono",monospace}
-.stat .v{font-size:1.55rem;font-weight:700;margin-top:5px;line-height:1;font-variant-numeric:tabular-nums;
-  font-family:"JetBrains Mono",monospace}
-.stat .n{font-size:12px;color:var(--muted);margin-top:4px}
-.up{color:var(--accent)}.down{color:var(--danger)}
-.tag{font-size:10px;letter-spacing:.06em;text-transform:uppercase;padding:4px 8px;border-radius:var(--radius-sm);
-  background:var(--surface-2);color:var(--ink-2);display:inline-block;border:1px solid var(--line)}
-.tag.red{background:var(--danger-soft);color:var(--danger);border-color:var(--danger)}
-.tag.grn{background:var(--accent-soft);color:var(--accent-2);border-color:var(--accent)}
-.tag.amb{background:var(--amber-soft);color:var(--amber);border-color:var(--amber)}
-.mv{font-family:"JetBrains Mono",monospace;font-weight:600;background:var(--sunk);
-  border:1px solid var(--line);padding:.1em .4em;border-radius:var(--radius-sm);font-size:.87em;white-space:nowrap}
-.mv.good{color:var(--accent-2);border-color:var(--accent);background:var(--accent-soft)}
-.mv.bad{color:var(--danger);border-color:var(--danger);background:var(--danger-soft)}
-.mv.suite{white-space:normal;box-decoration-break:clone;-webkit-box-decoration-break:clone}
-/* Un coup cliquable : même pastille, mais elle amène la position sur
-   l'échiquier. `button` remet ses propres marges et sa police, d'où le rappel. */
-button.mv{cursor:pointer;color:var(--ink);margin:0;line-height:inherit}
-button.mv:hover{border-color:var(--accent);color:var(--accent-2)}
-button.mv.bad:hover{border-color:var(--danger);color:var(--danger)}
-button.mv.courant{outline:2px solid var(--accent);outline-offset:1px}
-.rejeu-suite{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}
-.rejeu-nav{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
-
-/* ---------- échiquier ---------- */
-.plateau{width:100%;max-width:560px;aspect-ratio:1;display:block;
-  border:1px solid var(--line);border-radius:var(--radius);touch-action:manipulation;user-select:none;
-  box-shadow:var(--shadow-md);background:var(--board-light)}
-.plateau .sq{cursor:pointer}
-.plateau .sel{fill:#f6f668;opacity:.7}
-.plateau circle.cible{fill:#212121;opacity:.2}
-.plateau circle.cible-prise{fill:none;stroke:#212121;stroke-width:9;opacity:.2}
-.plateau .dernier{fill:#f6f668;opacity:.4}
-.plateau .err{fill:#cf4a4a;opacity:.5}
-.duo{display:grid;grid-template-columns:560px 1fr;gap:32px;align-items:start}
-/* `minmax(0,1fr)` et pas `1fr` : sur un écran étroit une colonne de grille ne
-   descend pas sous la taille de son contenu, et l'échiquier poussait la page
-   à déborder horizontalement. */
-@media (max-width:1020px){.duo{grid-template-columns:minmax(0,1fr)}}
-@media (prefers-reduced-motion:reduce){.plateau use{transition:none!important}}
-
-/* ---------- listes ---------- */
-.item{border:1px solid var(--line);background:var(--surface);padding:16px 18px;margin-bottom:10px;border-radius:var(--radius);box-shadow:var(--shadow-sm);transition:box-shadow var(--transition),border-color var(--transition)}
-.item:hover{border-color:var(--line-2);box-shadow:var(--shadow-md)}
-.item .haut{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
-.item p{margin:.35em 0;font-size:.94rem;line-height:1.5}
-.item .quand{margin-left:auto;font-size:11.5px;color:var(--muted);font-family:"JetBrains Mono",monospace}
-.vide{color:var(--muted);font-size:14px;padding:32px 20px;text-align:center;border:1px dashed var(--line-2);border-radius:var(--radius);background:var(--surface)}
-
-/* ---------- barres & tableaux ---------- */
-table{border-collapse:collapse;width:100%;font-size:14px}
-/* Un tableau ne se plie pas : au-dessous de sa largeur utile il fait défiler
-   sa propre boîte plutôt que toute la page. */
-.table-large{overflow-x:auto;-webkit-overflow-scrolling:touch}
-.table-large table{min-width:520px}
-th{font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);text-align:left;
-  font-weight:500;padding:0 12px 7px 0;border-bottom:1px solid var(--line-2)}
-td{padding:8px 12px 8px 0;border-bottom:1px solid var(--line)}
-td.n{font-family:"JetBrains Mono",monospace;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
-.barre{height:8px;background:var(--sunk);border:1px solid var(--line);position:relative;margin-top:6px}
-.barre i{position:absolute;inset:0 auto 0 0;background:var(--accent);display:block}
-
-/* ---------- progression / journal ---------- */
-#journal{font-family:"JetBrains Mono",monospace;font-size:11.5px;color:var(--muted);
-  background:var(--sunk);border:1px solid var(--line);padding:10px 12px;max-height:150px;overflow:auto;
-  white-space:pre-wrap;margin-top:14px}
-.progress{height:6px;background:var(--sunk);border:1px solid var(--line);margin:10px 0}
-.progress i{display:block;height:100%;background:var(--accent);width:0;transition:width .2s}
-svg.chart{display:block;width:100%;height:auto;overflow:visible}
-svg.chart text{font-family:"JetBrains Mono",monospace;font-size:10.5px;fill:var(--muted)}
-svg.chart .grid{stroke:var(--line);stroke-width:1}
-
-/* ---------- drill ---------- */
-.fil{display:flex;flex-wrap:wrap;gap:5px;margin:12px 0;font-family:"JetBrains Mono",monospace;font-size:13px}
-.fil span,.fil button{padding:2px 6px;border:1px solid var(--line);background:var(--sunk);border-radius:3px;
-  font:inherit;color:var(--ink);line-height:inherit}
-.fil button{cursor:pointer}
-.fil button:hover{border-color:var(--accent)}
-.fil span.ok,.fil button.ok{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-2)}
-.fil span.ko,.fil button.ko{background:var(--danger-soft);border-color:var(--danger);color:var(--danger)}
-.fil span.att,.fil button.att{background:var(--surface)}
-.fil button.vu{background:var(--accent);border-color:var(--accent);color:#fff}
-.msg{padding:12px 16px;border:1px solid var(--line);background:var(--surface);margin:12px 0;font-size:13.5px;border-radius:var(--radius-sm);box-shadow:var(--shadow-sm)}
-.msg.ok{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-2)}
-.msg.ko{background:var(--danger-soft);border-color:var(--danger);color:var(--danger)}
-.msg.info{background:var(--amber-soft);border-color:var(--amber);color:var(--amber)}
-.secousse{animation:sec .32s}
-@keyframes sec{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-.bandeau{background:var(--amber-soft);border:1px solid var(--amber);color:var(--ink);
-  padding:11px 16px;font-size:13.5px;margin-bottom:20px}
-/* sauvegarde en échec : toujours visible, quel que soit le défilement */
-.bandeau-sauvegarde{position:fixed;left:16px;right:16px;bottom:16px;z-index:60;max-width:760px;margin:0 auto;
-  background:var(--danger-soft);border:1px solid var(--danger);color:var(--ink);box-shadow:var(--shadow);
-  padding:11px 14px;font-size:13.5px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-.bandeau-sauvegarde[hidden]{display:none}
-.bandeau-sauvegarde span{flex:1 1 260px}
-
-.rec{color:var(--info)}
-
-/* ---------- éditeur ---------- */
-#ed-miens .cp, #ed-explorateur .cp{display:grid;grid-template-columns:auto 1fr auto auto;gap:10px;
-  align-items:center;padding:7px 10px;border:1px solid var(--line);background:var(--surface);
-  margin-bottom:6px;cursor:pointer}
-#ed-miens .cp:hover, #ed-explorateur .cp:hover{border-color:var(--accent)}
-#ed-miens .cp.principal{border-left:3px solid var(--accent)}
-.cp .san{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:1rem;min-width:5.5ch}
-.cp .barre{height:9px;display:flex;border:1px solid var(--line-2);overflow:hidden;min-width:80px}
-/* `position:static` remet en file les trois segments : la règle générique
-   `.barre i` les met en absolu au même point, et ils se recouvraient — la
-   barre affichait les défaites par-dessus les victoires, donc à l'envers. */
-.cp .barre i{position:static;display:block;height:100%;flex:0 0 auto}
-.cp .barre .b{background:#e8e6db}.cp .barre .n{background:#9aa08f}.cp .barre .no{background:#5c6350}
-.cp .chiffre{font-family:"JetBrains Mono",monospace;font-size:11.5px;color:var(--muted);
-  font-variant-numeric:tabular-nums;white-space:nowrap}
-.cp .sup{border:none;background:none;color:var(--danger);cursor:pointer;font-size:15px;padding:0 4px}
-#ed-note{width:100%;font-family:"Source Serif 4",Georgia,serif;font-size:15px;padding:9px 11px;
-  border:1px solid var(--line);background:var(--surface);color:var(--ink);resize:vertical}
-#ed-entete .tag{margin-right:6px}
-.b.actif{background:var(--accent);color:#fff;border-color:var(--accent)}
-#choix-portee{margin-left:6px}
-
-#ed-pgn-texte{width:100%;font-family:"JetBrains Mono",monospace;font-size:12.5px;padding:9px 11px;
-  border:1px solid var(--line);background:var(--surface);color:var(--ink);resize:vertical}
-#ed-zone-import.survol{outline:2px dashed var(--accent);outline-offset:6px}
-#ed-apercu{margin-top:12px}
-
-/* ---------- bilan de partie ---------- */
-.bilan-grille{display:grid;grid-template-columns:34px 560px minmax(0,1fr);gap:20px;align-items:start;margin-top:18px}
-.bil-barre{position:relative;height:560px;width:34px;background:#f2f1ea;border:1px solid var(--line-2);
-  overflow:hidden}
-.bil-barre-n{position:absolute;top:0;left:0;right:0;height:50%;background:#2d3128;
-  transition:height .25s ease}
-.bil-barre-txt{position:absolute;left:0;right:0;bottom:4px;text-align:center;font-size:10.5px;
-  font-family:"JetBrains Mono",monospace;font-weight:700;color:#2d3128;font-variant-numeric:tabular-nums}
-.bil-barre-txt.pour-noirs{top:4px;bottom:auto;color:#f2f1ea}
-.bil-coups{display:flex;flex-wrap:wrap;gap:3px;align-content:flex-start;max-height:260px;
-  overflow-y:auto;padding:8px 6px 8px 0;border-top:1px solid var(--line);margin-top:14px}
-.bil-coups .num{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--muted);
-  padding:4px 2px 4px 8px;align-self:center}
-.bil-coups .coup{font-family:"JetBrains Mono",monospace;font-size:13px;padding:4px 7px;
-  border:1px solid transparent;background:none;color:var(--ink);cursor:pointer;border-radius:2px}
-.bil-coups .coup:hover{background:var(--surface-2)}
-.bil-coups .coup.moi{font-weight:700}
-.bil-coups .coup.courant{background:var(--accent);color:#fff}
-.bil-coups .coup.gaffe{color:var(--danger)}
-.bil-coups .coup.err{color:var(--amber)}
-.bil-coups .coup.imp{color:var(--muted)}
-.bil-coups .coup.best{color:var(--accent-2)}
-.bil-coups .coup.courant.gaffe,.bil-coups .coup.courant.err,.bil-coups .coup.courant.best{color:#fff}
-.bil-coup-info{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:10px 12px;
-  background:var(--surface);border:1px solid var(--line)}
-.bil-coup-info .num{font-family:"JetBrains Mono",monospace;color:var(--muted);font-size:13px}
-.bil-coup-info .san{font-family:"JetBrains Mono",monospace;font-size:1.15rem;font-weight:700}
-.bil-coup-info .san.gaffe{color:var(--danger)}.bil-coup-info .san.err{color:var(--amber)}
-.bil-coup-info .san.best,.bil-coup-info .san.bon{color:var(--accent-2)}
-.bil-coup-info .swing{font-family:"JetBrains Mono",monospace;font-size:12.5px;color:var(--muted);
-  font-variant-numeric:tabular-nums}
-.bil-coup-info .swing.perte{color:var(--danger);font-weight:700}
-@media (max-width:1100px){.bilan-grille{grid-template-columns:28px minmax(0,1fr)}.bil-droite{grid-column:1/-1}
-  .bil-coups{max-height:200px}.bil-barre{height:auto;min-height:320px}}
-
-/* --- bilan : marques de l'échiquier --- */
-.plateau .radar-moi{fill:none;stroke:#b5382c;stroke-width:7;opacity:.9}
-.plateau .radar-adv{fill:none;stroke:#2f7d4f;stroke-width:7;opacity:.9}
-.plateau .att{fill:none;stroke:#b5382c;stroke-width:6;stroke-dasharray:16 9}
-.plateau .def{fill:none;stroke:#2f7d4f;stroke-width:6;stroke-dasharray:16 9}
-.plateau .survol{fill:none;stroke:#c8a02c;stroke-width:9}
-.plateau .indice{fill:none;stroke:#376a86;stroke-width:10}
-.bil-radar-leg{margin:10px 0 0;font-size:13px}
-.bil-radar-leg i{display:inline-block;width:11px;height:11px;border-radius:3px;border:2.5px solid;vertical-align:-1px;margin:0 2px}
-.bil-radar-leg .pt-r{border-color:#b5382c}.bil-radar-leg .pt-v{border-color:#2f7d4f}
-.bil-astuce{margin:10px 0 0;font-size:12.5px}
-.bil-case{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;margin-top:12px;
-  padding:9px 12px;background:var(--surface);border:1px solid var(--line);font-size:14px}
-button.petit{padding:2px 9px;font-size:14px;line-height:1.3}
-.txt-danger{color:var(--danger)}
-
-/* --- bilan : la colonne d'explications --- */
-.bil-droite{min-width:0}
-.bil-aide{font-size:13px;color:var(--muted);margin:6px 0 0}
-.bil-phrase{font-size:15.5px;line-height:1.55;margin:12px 0 0}
-.bil-bloc{border-left:3px solid var(--line-2);background:var(--surface);padding:10px 14px;margin:12px 0 0;font-size:14.5px;line-height:1.55}
-.bil-bloc h4{margin:0 0 4px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-family:"JetBrains Mono",monospace;color:var(--ink-2)}
-.bil-bloc p{margin:4px 0}
-.bil-bloc .ligne-ctrl{margin:10px 0 2px;gap:8px;align-items:center}
-.bil-bloc .ligne-ctrl .b{padding:6px 11px;font-size:12px}
-.bil-bloc.mauvais{border-left-color:var(--danger)}.bil-bloc.mauvais h4{color:var(--danger)}
-.bil-bloc.moyen{border-left-color:var(--amber)}.bil-bloc.moyen h4{color:var(--amber)}
-.bil-bloc.bon,.bil-bloc.bravo{border-left-color:var(--accent)}.bil-bloc.bon h4,.bil-bloc.bravo h4{color:var(--accent-2)}
-.bil-bloc.bravo{background:var(--accent-soft)}
-.bil-bloc.cadeau,.bil-bloc.quiz{border-left-color:var(--info)}.bil-bloc.cadeau h4,.bil-bloc.quiz h4{color:var(--info)}
-.bil-bloc.attention{border-left-color:var(--amber);background:var(--amber-soft)}.bil-bloc.attention h4{color:var(--amber)}
-.bil-bloc .verdict{font-weight:600}
-.bil-bloc .indice{margin:6px 0;color:var(--ink-2)}
-.bil-bloc .msg{margin:8px 0}
-.bil-temps{font-size:13.5px;color:var(--ink-2);margin:10px 0 0}
-.bil-position{margin-top:12px;font-size:14px;color:var(--ink-2)}
-.bil-position p{margin:3px 0}
-.bil-position .glyphes{font-size:16px;letter-spacing:.04em}
-.bil-compte{margin:6px 0 0;font-size:13px}
-.bil-compte .glyphes{font-size:16px;letter-spacing:.04em}
-.bil-bloc .conseil{color:var(--ink-2)}
-.pc{border-bottom:1px dotted var(--line-2);cursor:default}
-.pc:hover{background:rgba(200,160,44,.22)}
-.terme{border-bottom:1.5px dotted var(--accent);cursor:help}
-.terme:hover,.terme:focus{background:var(--accent-soft);outline:none}
-.bil-coups .coup.brill,.bil-coups .coup.seul{color:var(--info);font-weight:700}
-.bil-coups .coup.matlong{color:var(--muted)}
-.bil-coups .coup.courant.brill,.bil-coups .coup.courant.seul{color:#fff}
-.bil-coup-info .san.brill,.bil-coup-info .san.seul{color:var(--info)}
-.tag.brill,.tag.seul{background:#dbe8ef;color:var(--info)}
-.bil-legende{margin-top:12px;font-size:13.5px}
-.bil-legende summary{cursor:pointer;color:var(--ink-2)}
-.bil-legende p{margin:6px 0}
-.coup-ex{font-family:"JetBrains Mono",monospace;font-size:12.5px;font-weight:700}
-.coup-ex.gaffe{color:var(--danger)}.coup-ex.err{color:var(--amber)}.coup-ex.imp,.coup-ex.matlong{color:var(--muted)}
-.coup-ex.best,.coup-ex.bon{color:var(--accent-2)}.coup-ex.brill,.coup-ex.seul{color:var(--info)}
-
-/* --- bilan : les notations (noms et symboles de chess.com) --- */
-.notation{display:inline-flex;align-items:center;gap:7px;vertical-align:middle}
-.notation b{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 5px;border-radius:12px;
-  background:var(--fond-not);color:var(--encre-not);font:800 12.5px/1 "JetBrains Mono",monospace;
-  box-shadow:0 0 0 2px var(--surface)}
-.notation.avec-nom span{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;font-family:"JetBrains Mono",monospace;color:var(--ink-2)}
-.bil-coups .sym{margin-left:2px;font-weight:800}
-.bil-coups .coup.courant .sym{color:#fff!important}
-.bil-notations-zone{overflow-x:auto}
-.bil-notations{border-collapse:collapse;width:auto;min-width:320px;font-size:14px}
-.bil-notations th,.bil-notations td{padding:5px 14px 5px 0;text-align:left;border-bottom:1px solid var(--line)}
-.bil-notations thead th{font:500 10.5px/1.3 "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.bil-notations td{text-align:right;font-family:"JetBrains Mono",monospace;font-variant-numeric:tabular-nums}
-.bil-notations thead th:not(:first-child){text-align:right}
-.bil-notations .nb{border:none;background:none;cursor:pointer;font:600 14px/1 "JetBrains Mono",monospace;color:var(--ink);
-  padding:4px 8px;border-radius:3px;text-decoration:underline dotted var(--line-2);text-underline-offset:3px}
-.bil-notations .nb:hover{background:var(--surface-2)}
-.bil-notations .nb.zero{color:var(--muted);text-decoration:none;padding:4px 8px;display:inline-block;font-weight:400}
-.bil-coup-info .notation{margin-right:2px}
-
-/* --- collection de coups brillants (onglet Aujourd'hui) --- */
-.collection{background:var(--surface);border:1px solid var(--line);padding:14px 18px;margin:0 0 22px}
-.collection > summary{cursor:pointer;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;list-style:none}
-.collection > summary::-webkit-details-marker{display:none}
-.collection > summary::before{content:"▸";color:var(--muted);font-size:13px;transition:transform .15s}
-.collection[open] > summary::before{transform:rotate(90deg)}
-.coll-titre{font-weight:700;font-size:1.06rem}
-.coll-nb{font:500 12px/1 "JetBrains Mono",monospace;color:#1baca6;letter-spacing:.04em}
-.coll-sous{margin:10px 0 14px;font-size:13.5px}
-.coll-items{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(176px,1fr))}
-.coll-carte{display:flex;flex-direction:column;gap:5px;align-items:stretch;text-align:left;cursor:pointer;
-  background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:10px;color:var(--ink);font:inherit}
-.coll-carte:hover{border-color:#1baca6;box-shadow:0 0 0 1px #1baca6}
-.coll-carte svg.mini{width:100%;height:auto;max-width:100%}
-.coll-coup{display:flex;align-items:center;gap:6px;margin-top:4px}
-.coll-coup b{font:800 14px/1 "JetBrains Mono",monospace}
-.coll-info{font-size:12.5px;color:var(--muted);line-height:1.35}
-.coll-vide{margin:0}
-.coll-note{margin:12px 0 0;font-size:12.5px}
-
-/* --- bilan : le résumé --- */
-.bil-resume{background:var(--surface);border:1px solid var(--line);padding:14px 18px;margin:18px 0 0}
-.bil-resume > summary{cursor:pointer;font-weight:700;font-size:1.05rem}
-.bil-h{font-size:12px;letter-spacing:.09em;text-transform:uppercase;font-family:"JetBrains Mono",monospace;
-  color:var(--muted);margin:18px 0 8px;font-weight:500}
-.bil-sous{margin:0 0 6px;font-size:13px}
-.bil-moments{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
-.bil-moment{border:1px solid var(--line);background:var(--bg);padding:12px 14px;display:flex;flex-direction:column;gap:6px}
-.bil-moment p{margin:0;font-size:14px;line-height:1.5;flex:1}
-.bil-moment .b{align-self:flex-start;padding:6px 11px;font-size:12px}
-.bil-courbe{width:100%;height:auto;display:block;cursor:pointer;font-family:"JetBrains Mono",monospace;font-size:11px}
-.bil-courbe text{fill:var(--muted)}
-.bil-courbe .zone-moi{fill:var(--accent);opacity:.07}.bil-courbe .zone-lui{fill:var(--danger);opacity:.07}
-.bil-courbe .grille{stroke:var(--line);stroke-width:1}.bil-courbe .axe0{stroke:var(--line-2);stroke-width:1.5}
-.bil-courbe .trace{fill:none;stroke:var(--accent-2);stroke-width:2.2;stroke-linejoin:round}
-.bil-courbe .curseur{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:4 4;opacity:.6}
-.bil-courbe .pt-gaffe{fill:var(--danger);stroke:var(--surface);stroke-width:2}
-.bil-courbe .pt-err{fill:var(--amber);stroke:var(--surface);stroke-width:2}
-.bil-courbe .pt-adv{fill:var(--surface);stroke:var(--muted);stroke-width:2}
-.bil-courbe .pt-brill{fill:var(--info);stroke:var(--surface);stroke-width:2}
-.bil-ouv p,.bil-retenir p{font-size:14.5px;line-height:1.55}
-.bil-retenir p{margin:0 0 8px}
-.bil-retenir .mv{margin-left:4px}
-.bil-quiz-appel{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;
-  margin:18px 0 2px;padding:12px 14px;border:1px solid var(--info);background:#e3edf2}
-.bil-pop{position:fixed;z-index:70;background:var(--surface);border:1px solid var(--line-2);box-shadow:var(--shadow);
-  padding:12px 14px;font-size:13.5px;line-height:1.5;max-width:calc(100vw - 24px)}
-.bil-pop p{margin:4px 0 8px}
-.bil-pop svg.mini{display:block}
-.bil-lexique{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));margin-top:12px}
-.bil-lex{display:flex;gap:12px;align-items:flex-start;font-size:13.5px;line-height:1.5}
-.bil-lex p{margin:3px 0 0}
-.bil-lex svg.mini{flex:0 0 auto}
-#bil-lexique{margin-top:22px}
-@media (max-width:620px){
-  .bil-lex{flex-direction:column}
-  .bil-quiz-appel{flex-direction:column;align-items:flex-start}
-}
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]) .tag.brill,:root:not([data-theme="light"]) .tag.seul{background:#1f3340}
-  :root:not([data-theme="light"]) .bil-quiz-appel{background:#16252e}
+  nav[role="tablist"] button .court{
+    display:block;
+    font-size:10px;
+    line-height:1.4;
+    letter-spacing:0;
+    max-width:100%;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+  }
+  nav[role="tablist"] button .pastille{
+    position:absolute;
+    top:4px;
+    left:calc(50% + 4px);
+    margin:0;
+    min-width:16px;
+    height:16px;
+    padding:0 3px;
+    border-radius:8px;
+    font-size:9px;
+    line-height:16px;
+    box-shadow:0 0 0 1.5px var(--color-surface);
+  }
+  body:has(input:focus,textarea:focus,[contenteditable]:focus) nav[role="tablist"]{display:none}
 }
 
-/* ---------- bouton du son ----------
-   Même gabarit que les onglets : bordure transparente, même rayon, même
-   survol. L'état se lit dans le dessin — les ondes se rétractent, la croix
-   se trace — plutôt que dans un mot à côté. */
-.b-son{background:none;border:1px solid transparent;color:var(--ink-2);cursor:pointer;
-  padding:7px 11px;margin-left:0;border-radius:3px;line-height:0;
-  display:inline-flex;align-items:center;
-  transition:background .15s ease,color .15s ease,border-color .15s ease}
-.b-son:hover{background:var(--surface-2);color:var(--accent-2)}
-.b-son:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.b-son svg{width:17px;height:17px;display:block;overflow:visible}
-.b-son .corps{fill:currentColor;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}
-.b-son .ondes path,.b-son .barre path{fill:none;stroke:currentColor;stroke-width:1.8;
-  stroke-linecap:round;stroke-dasharray:1}
-.b-son .ondes path{stroke-dashoffset:0;opacity:1;
-  transition:stroke-dashoffset .3s cubic-bezier(.2,.7,.3,1),opacity .18s ease}
-.b-son .ondes path:nth-child(2){transition-delay:.05s}
-.b-son .barre{color:var(--danger)}
-.b-son .barre path{stroke-dashoffset:1;
-  transition:stroke-dashoffset .26s cubic-bezier(.2,.7,.3,1)}
-.b-son .barre path:nth-child(2){transition-delay:.06s}
-/* coupé : les ondes se rentrent, la croix s'écrit */
-.b-son[aria-pressed="false"]{color:var(--muted)}
-.b-son[aria-pressed="false"]:hover{color:var(--ink-2)}
-.b-son[aria-pressed="false"] .ondes path{stroke-dashoffset:1;opacity:0;transition-delay:0s}
-.b-son[aria-pressed="false"] .barre path{stroke-dashoffset:0}
-@media (prefers-reduced-motion:reduce){
-  .b-son,.b-son .ondes path,.b-son .barre path{transition:none}
-}
-
-.jour-sep{display:flex;align-items:baseline;gap:12px;margin:22px 0 10px;
-  font-family:"JetBrains Mono",monospace;font-size:11.5px;letter-spacing:.08em;
-  text-transform:uppercase;color:var(--muted)}
-.jour-sep:first-child{margin-top:0}
-.jour-sep .trait{flex:1;height:1px;background:var(--line)}
-.jour-sep .bilan-jour{text-transform:none;letter-spacing:0;color:var(--ink-2)}
-
-/* ---------- typologie des gaffes ---------- */
-.gtype{padding:14px 0;border-top:1px solid var(--line)}
-.gtype:first-of-type{border-top:none}
-.gtype-h{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:7px}
-.gtype-h strong{font-size:1.02rem}
-.gtype-cout{margin-left:auto;font-family:"JetBrains Mono",monospace;font-size:11.5px;color:var(--muted);
-  font-variant-numeric:tabular-nums}
-.gtype-barre{height:7px;background:var(--sunk);border:1px solid var(--line)}
-.gtype-barre i{display:block;height:100%}
-.gtype-barre i.r{background:var(--danger)}
-.gtype-barre i.a{background:var(--amber)}
-.gtype-barre i.g{background:var(--muted)}
-.gtype-ex{margin-top:10px}
-
-/* --- classement Elo --- */
-.elo-haut{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 18px}
-.elo-chiffre{flex:1 1 116px;background:var(--sunk);border:1px solid var(--line);
-  border-radius:9px;padding:11px 13px;display:flex;flex-direction:column;gap:3px}
-.elo-chiffre strong{font-family:"JetBrains Mono",monospace;font-size:23px;
-  line-height:1;letter-spacing:-.02em;color:var(--ink)}
-.elo-chiffre span{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
-.carte .elo-haut + svg.chart{margin-bottom:2px}
-.gtype-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
-.gtype-courbe-zone{margin-top:12px}
-.gtype-courbe{border-top:1px dashed var(--line);padding-top:12px}
-.gtype-courbe .barre{margin:8px 0}
-.gtype.horsniv{border-top:2px solid var(--line-2);margin-top:6px;opacity:.88}
-.gtype.horsniv .gtype-cout{font-style:italic}
-.horsniv-liste{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-button.lien-gaffe{background:var(--sunk);border:1px solid var(--line);color:var(--ink-2);
-  padding:5px 9px;border-radius:5px;font-size:11.5px;cursor:pointer}
-button.lien-gaffe:hover{border-color:var(--accent);color:var(--accent-2)}
-
-/* --- écarts jouables --- */
-.ecart-jouable{opacity:.9}
-.ecart-jouable .haut .tag:first-child{background:var(--surface-2);color:var(--ink-2)}
-
-/* --- état de connexion Lichess --- */
-.lichess-etat{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:0 0 12px;
-  padding:10px 12px;background:var(--sunk);border:1px solid var(--line);border-radius:7px}
-.lichess-etat .sous{margin:0;flex:1 1 200px;min-width:0}
-
-/* --- les trois chantiers de l'entraînement --- */
-.bloc-ent{background:var(--surface);border:1px solid var(--line);border-radius:10px;
-  padding:20px 22px;margin:0 0 18px;box-shadow:var(--shadow)}
-.bloc-h{display:flex;align-items:center;gap:10px;margin:0 0 6px}
-.bloc-h h3{margin:0}
-.bloc-ent > .sous{margin:0 0 14px;max-width:70ch}
-.bloc-ent > .sous + .sous{margin-top:-8px}
-.bloc-ent .tag.red:empty,.bloc-ent .tag:empty{display:none}
-.seance-jour{border-color:var(--accent);border-width:1.5px;background:var(--surface)}
-.seance-jour.seance-finie{background:var(--accent-soft)}
-.seance-meta{margin:4px 0 4px;font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;
-  font-size:14px;font-weight:600;color:var(--ink)}
-.seance-bilan{margin:4px 0 4px;font-size:1rem;font-weight:600;color:var(--ink)}
-.seance-barre{margin:0}
-.seance-ctrl{margin:0}
-button.b.seance-btn{padding:12px 24px;font-size:14.5px;font-weight:700}
-/* une ligne par partie : nom, compteur, barre, puis bouton ou bilan ; sur un
-   petit écran, le bouton passe sous le reste au lieu de déborder */
-.seance-parties{margin:6px 0 10px}
-.seance-ligne{display:grid;grid-template-columns:6.5em 4em minmax(60px,280px) auto;justify-content:start;
-  align-items:center;gap:6px 14px;padding:9px 0;border-top:1px solid var(--line)}
-.seance-ligne:first-child{border-top:none}
-.seance-nom{font-weight:600;color:var(--ink)}
-.seance-compte{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;font-size:13.5px;color:var(--muted)}
-.seance-ligne button.b.seance-btn{padding:8px 16px;font-size:13.5px}
-.seance-bilan-court{font-size:.85rem;color:var(--muted)}
-@media (max-width:520px){
-  .seance-ligne{grid-template-columns:auto auto 1fr;justify-content:stretch}
-  .seance-ligne > .seance-barre{grid-column:1 / -1;order:3}
-  .seance-ligne > button,.seance-ligne > .seance-bilan-court{grid-column:1 / -1;order:4}
-}
-.exo-item{display:flex;align-items:center;gap:10px;flex-wrap:wrap;
-  padding:9px 0;border-top:1px solid var(--line);font-size:.9rem}
-.exo-item:first-child{border-top:none}
-.exo-item .quand{margin-left:auto;font-size:11.5px;color:var(--muted);
-  font-family:"JetBrains Mono",monospace}
-.serie{display:inline-flex;gap:3px;align-items:center}
-.serie i{width:7px;height:7px;border-radius:50%;background:var(--line-2);display:block}
-.serie i.on{background:var(--accent)}
-
-/* --- diagramme d'un exercice --- */
-.exo-diag{display:grid;grid-template-columns:168px 1fr;gap:16px;align-items:start;
-  padding:14px 0;border-top:1px solid var(--line)}
-.exo-diag:first-child{border-top:none;padding-top:4px}
-svg.mini{display:block;border:1px solid var(--line-2);border-radius:3px;
-  width:168px;height:168px}
-svg.mini.cache-verte g[opacity]:last-of-type{display:none}
-.exo-corps{min-width:0}
-.exo-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.exo-ctrl{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-@media (max-width:640px){.exo-diag{grid-template-columns:1fr}}
-
-/* --- navigation et graphe dans l'éditeur --- */
-.nav-ed .b{font-size:17px;line-height:1;padding:7px 15px;min-width:44px}
-#ed-graphe{margin-top:22px;border:1px solid var(--line);border-radius:9px;
-  background:var(--sunk);padding:14px}
-.graphe-vue{overflow:auto;height:min(64vh,720px);cursor:grab;
-  border:1px solid var(--line);border-radius:6px;background:var(--surface-2)}
-.graphe-vue.tire{cursor:grabbing}
-#ed-graphe.plein .graphe-vue{height:min(88vh,1400px)}
-#ed-graphe .barre-outils{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
-svg.graphe{display:block;font-family:"JetBrains Mono",monospace;user-select:none}
-svg.graphe .noeud.alerte rect{stroke:var(--amber);stroke-width:2.5}
-.legende-pastille.alerte{background:#f4f2e9;border:2px solid #a3731a}
-svg.graphe .lien{stroke:var(--line-2);stroke-width:1.5;fill:none}
-svg.graphe .lien.spine{stroke:var(--accent);stroke-width:2.5}
-/* un coup blanc est clair, un coup noir est sombre — comme sur l'échiquier */
-svg.graphe .noeud rect{fill:#f4f2e9;stroke:#b9b6a4;stroke-width:1.2;rx:5}
-svg.graphe .noeud text{font-size:12.5px;fill:#1a1d18;dominant-baseline:middle}
-svg.graphe .noeud.noir rect{fill:#3b4036;stroke:#23261f}
-svg.graphe .noeud.noir text{fill:#f1efe4}
-.legende{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);
-  font-family:"JetBrains Mono",monospace}
-.legende-pastille{width:13px;height:13px;border-radius:3px;display:inline-block;flex:0 0 auto;
-  border:1px solid #b9b6a4;background:#f4f2e9}
-.legende-pastille.noir{background:#3b4036;border-color:#23261f}
-svg.graphe .noeud{cursor:pointer}
-svg.graphe .noeud:hover rect{stroke:var(--accent);stroke-width:2}
-svg.graphe .noeud.courant rect{stroke:var(--accent);stroke-width:3}
-svg.graphe .noeud.courant:not(.noir) rect{fill:var(--accent-soft)}
-svg.graphe .noeud.courant.noir rect{fill:#3f5a2d}
-svg.graphe .noeud.spine rect{stroke:var(--accent)}
-svg.graphe .noeud.jonction rect{stroke-dasharray:3 2}
-svg.graphe .noeud.feuille text{fill:var(--muted)}
-svg.graphe .prof{font-size:10px;fill:var(--muted)}
-
-/* --- barre de chargement globale --- */
-#chargement{position:fixed;top:0;left:0;right:0;z-index:60;height:3px;
-  background:var(--line);overflow:visible}
-#chargement i{display:block;height:100%;width:0;background:var(--accent);
-  transition:width .18s ease-out}
-#chargement.indef i{width:35%;animation:glisse 1.1s ease-in-out infinite}
-@keyframes glisse{0%{margin-left:-35%}100%{margin-left:100%}}
-#chargement span{position:absolute;top:8px;right:14px;font-size:11.5px;
-  font-family:"JetBrains Mono",monospace;color:var(--muted);
-  background:var(--surface);border:1px solid var(--line);border-radius:0 0 5px 5px;
-  padding:3px 9px;white-space:nowrap}
-#chargement span:empty{display:none}
-.alerte-txt{color:var(--amber)}
-#ed-apres-ajout{margin-top:10px}
-
-/* --- explorateur : ce qui est déjà dans le répertoire --- */
-#ed-explorateur .cp{grid-template-columns:14px auto 1fr auto auto}
-/* Sur un écran étroit, « dans ton répertoire » ne rentre plus à côté du
-   reste : la ligne passe sur deux étages plutôt que d'élargir la page. */
-@media (max-width:620px){
-  #ed-miens .cp, #ed-explorateur .cp{grid-template-columns:14px auto 1fr;row-gap:5px}
-  #ed-miens .cp{grid-template-columns:auto 1fr}
-  #ed-explorateur .cp .chiffre,#ed-miens .cp .chiffre{grid-column:1/-1}
-  #ed-explorateur .cp .tag,#ed-miens .cp .tag{grid-column:1/-1;justify-self:start}
-}
-.cp .coche{color:var(--accent-2);font-weight:700;text-align:center;font-size:13px}
-#ed-explorateur .cp.connu{background:var(--accent-soft);border-color:var(--accent)}
-#ed-explorateur .cp.connu:hover{border-color:var(--accent-2)}
-#ed-explorateur .cp.connu .san{color:var(--accent-2)}
-
-/* ==========================================================================
-   Ouvertures : répertoires nommés, création, leçons (1er octobre 2026)
-   ========================================================================== */
-.eyebrow{font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:0}
-.ouv-tete{display:flex;align-items:flex-start;gap:18px;flex-wrap:wrap;margin-bottom:6px}
-.ouv-tete > div{flex:1 1 360px;min-width:0}
-.ouv-tete .b{margin-top:6px}
-#ouv-migration .msg{margin:0 0 22px}
-
-/* pion de couleur : blancs / noirs */
-.rep-pion{width:14px;height:14px;border-radius:50%;display:inline-block;flex:0 0 auto;
-  border:1.5px solid var(--ink-2);vertical-align:-2px}
-.rep-pion.w{background:#f4f2e9}
-.rep-pion.b{background:#23261f;border-color:#23261f}
-
-.rep-carte{border-radius:10px;box-shadow:var(--shadow)}
-.rep-tete{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.rep-tete h3{margin:0;font-size:1.18rem}
-.rep-actions{gap:16px;align-items:center}
-button.lien{background:none;border:none;padding:2px 0;color:var(--muted);font-size:12px;cursor:pointer;
-  text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line-2)}
-button.lien:hover{color:var(--ink)}
-button.lien.danger:hover{color:var(--danger)}
-.renommer{display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap}
-.renommer input{min-width:0;width:min(260px,60vw)}
-
-.creer-rep{border-radius:10px;box-shadow:var(--shadow);border-color:var(--accent)}
-.creer-rep label.champ{max-width:420px}
-.creer-rep label.champ input{font-size:14px}
-.creer-camp{border:none;padding:0;margin:14px 0 0;display:flex;gap:10px;flex-wrap:wrap}
-.creer-camp legend{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
-  font-family:"JetBrains Mono",monospace;padding:0;margin-bottom:6px}
-.choix-camp{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border:1px solid var(--line-2);
-  border-radius:6px;background:var(--surface);cursor:pointer;font-size:14px}
-.choix-camp:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
-.choix-camp input{margin:0;accent-color:var(--accent)}
-#creer-etat{color:var(--danger);margin:0;align-self:center}
-
-/* entraînement : une ligne par répertoire */
-.rep-ent strong{font-size:.98rem}
-.rep-ent-btns{display:inline-flex;gap:8px;flex-wrap:wrap;margin-left:auto}
-.rep-prof-l{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-2,#5a6152)}
-.rep-prof{font:inherit;font-size:12px;padding:5px 8px;border:1px solid var(--line,#cfccbf);border-radius:6px;background:var(--surface,#f7f6f0);color:inherit}
-.rep-ent-btns .b{padding:7px 12px;font-size:12px}
-
-/* éditeur : sélecteur de répertoire et Stockfish */
-.ed-choix{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 16px}
-.ed-choix label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
-  font-family:"JetBrains Mono",monospace}
-.ed-choix select{font-size:14px;min-width:0;max-width:100%}
-#ed-stockfish .cp{display:grid;grid-template-columns:14px auto 1fr auto auto;gap:10px;align-items:center;
-  padding:7px 10px;border:1px solid var(--line);background:var(--surface);margin-bottom:6px;cursor:pointer}
-#ed-stockfish .cp:hover{border-color:var(--accent)}
-#ed-stockfish .cp.connu{background:var(--accent-soft);border-color:var(--accent)}
-#ed-stockfish .cp.connu .san{color:var(--accent-2)}
-.sf-rang{font-size:11.5px;color:var(--muted);font-family:"JetBrains Mono",monospace}
-@media (max-width:620px){
-  #ed-stockfish .cp{grid-template-columns:14px auto 1fr;row-gap:5px}
-  #ed-stockfish .cp .chiffre,#ed-stockfish .cp .tag{grid-column:1/-1;justify-self:start}
-}
-
-/* --- leçons --- */
-.lecon-carte{border-radius:10px;box-shadow:var(--shadow)}
-.lecon-sommaire{font-size:13px;color:var(--ink-2);margin:0}
-.lecon-sommaire a.lien-section{color:var(--ink-2);text-decoration:underline;text-decoration-color:var(--line-2);
-  text-underline-offset:3px}
-.lecon-sommaire a.lien-section:hover{color:var(--accent-2);text-decoration-color:var(--accent)}
-#ouv-lecon,#ent-lecon{max-width:860px}
-.lecon-titre{font-size:clamp(1.7rem,4.2vw,2.4rem);margin:4px 0 6px;line-height:1.1}
-.lecon-chapeau{font-size:1.06rem;line-height:1.65;color:var(--ink);margin:0 0 18px}
-.lecon-chapeau p{margin:.5em 0}
-.lecon-sommaire-nav{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px;padding:12px 0;
-  border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.lecon-sommaire-nav .b{padding:6px 10px;font-size:11.5px}
-.lecon-section{padding-top:30px;scroll-margin-top:70px}
-.lecon-sh{display:flex;align-items:center;gap:12px}
-.lecon-sh .regle{flex:1;height:1px;background:var(--line)}
-.lecon-h{font-size:1.45rem;margin:4px 0 12px}
-.lecon-h4{font-family:"Bricolage Grotesque","Helvetica Neue",Arial,sans-serif;font-size:1.08rem;
-  margin:24px 0 6px;letter-spacing:-.01em}
-.lecon-p{margin:.6em 0;max-width:72ch}
-.lecon-cle{border-left:3px solid var(--accent);background:var(--accent-soft);padding:12px 16px;
-  margin:16px 0;max-width:72ch}
-.lecon-cle p{margin:.3em 0}
-.lecon-cle.alerte, .lecon-cle .alerte{border-color:var(--danger)}
-.lecon-tesparties{border:1px solid var(--line);border-left:3px solid var(--info);background:var(--surface);
-  padding:12px 16px;margin:16px 0;max-width:72ch}
-.lecon-liste{margin:.6em 0;padding-left:1.4em;max-width:72ch}
-.lecon-liste li{margin:.35em 0}
-.tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:14px 0}
-.lecon-table{min-width:480px;font-size:14px}
-.lecon-table td{vertical-align:top}
-.lecon-fig{margin:18px 0}
-.lecon-fig figcaption{font-size:14px;color:var(--ink-2);margin-top:8px;max-width:400px}
-.lecon-plateau{width:100%;max-width:400px}
-.lecon-plateau svg.mini{width:100%;height:auto;aspect-ratio:1}
-.lseq{margin:20px 0;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);
-  max-width:440px;outline:none}
-.lseq:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.lseq-titre{font-family:"Bricolage Grotesque",sans-serif;font-weight:600;margin:0 0 10px;font-size:1rem}
-.lseq-nav{margin:12px 0 0;align-items:center;gap:8px}
-.lseq-nav .b{font-size:17px;line-height:1;padding:8px 16px;min-width:46px}
-.lseq-cpt{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--muted);min-width:5ch;text-align:center}
-.lseq-leg{margin:10px 0 6px;font-size:.95rem;min-height:3.2em}
-.lseq-coups{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
-.lseq-c{font-family:"JetBrains Mono",monospace;font-size:12px;padding:3px 7px;border:1px solid var(--line);
-  background:var(--sunk);color:var(--ink-2);border-radius:3px;cursor:pointer}
-.lseq-c:hover{border-color:var(--accent)}
-.lseq-c.actif{background:var(--accent);border-color:var(--accent);color:#fff}
-.coord{font-family:"JetBrains Mono",monospace;font-size:24px;font-weight:700}
-
-/* l'arbre du répertoire dans une leçon */
-.lecon-lignes{font-family:"JetBrains Mono",monospace;font-size:13px;line-height:1.9;
-  background:var(--sunk);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:14px 0;
-  overflow-x:auto}
-.lecon-lignes > .sous{font-family:"Source Serif 4",Georgia,serif}
-.lignes-ul{list-style:none;margin:0 0 0 4px;padding:0 0 0 14px;border-left:1px solid var(--line-2)}
-.lignes-ul li{margin:0}
-.lg-moi{color:var(--accent-2);font-weight:700}
-.lg-adv{color:var(--ink-2)}
-.lg-trans{color:var(--muted);font-style:italic;font-family:"Source Serif 4",Georgia,serif}
-@media (max-width:640px){
-  .lseq{padding:10px;margin-left:-6px;margin-right:-6px}
-  .lecon-lignes{font-size:12px}
-}
-
-/* --- leçons : quiz, variantes, visionneuse (2 octobre 2026) --- */
-a.lien-var{color:var(--accent-2);text-decoration:underline;text-decoration-style:dotted;
-  text-decoration-thickness:1.5px;text-underline-offset:3px;cursor:pointer;border-radius:2px}
-a.lien-var:hover{background:var(--accent-soft);text-decoration-style:solid}
-a.lien-var:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-a.lien-var .mv{text-decoration:none}
-.lseq-btnquiz{font-size:13px!important;min-width:0!important;padding:8px 12px!important;margin-right:6px}
-.lseq-bandeau{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between;
-  background:var(--amber-soft);border:1px solid var(--amber);border-radius:6px;padding:8px 10px;margin:0 0 10px;font-size:14px}
-.lseq-bandeau-t{flex:1 1 180px;min-width:0}
-.lseq-bandeau-b{display:inline-flex;gap:8px;flex-wrap:wrap}
-.lseq-bandeau .b{padding:6px 10px;font-size:12px}
-.lseq-quizliste{display:flex;flex-direction:column;gap:6px;margin:10px 0 0}
-.lseq-qitem{display:flex;align-items:center;gap:9px;text-align:left;background:var(--surface);border:1px solid var(--line-2);
-  border-radius:6px;padding:8px 10px;cursor:pointer;font-family:"Source Serif 4",Georgia,serif;font-size:14px;color:var(--ink)}
-.lseq-qitem:hover{border-color:var(--accent)}
-.lseq-qitem .tag{margin-left:auto}
-.lseq-qnum{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--muted);min-width:2ch}
-.lseq-qctrl{margin:12px 0 0;gap:8px}
-.lseq-qctrl .b{padding:7px 12px;font-size:12px}
-.lseq-leg.msg{margin:10px 0 6px;min-height:0}
-.lseq-expl{font-size:.92rem;background:var(--sunk);border:1px solid var(--line);border-left:3px solid var(--accent);
-  padding:9px 12px;margin:8px 0}
-.lseq-quizplateau{max-width:100%}
-.visio-fond{position:fixed;inset:0;z-index:80;background:rgba(20,22,18,.55);display:flex;align-items:flex-start;
-  justify-content:center;overflow-y:auto;padding:40px 12px}
-.visio{background:var(--bg);border:1px solid var(--line-2);border-radius:12px;box-shadow:var(--shadow);
-  width:min(480px,100%);padding:12px 14px 4px}
-.visio-tete{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px}
-.visio .lseq{margin:0 0 10px;border:none;padding:0;max-width:none;background:none}
-@media (max-width:640px){.visio-fond{padding:12px 6px}.visio{padding:10px 10px 2px}}
-
-/* ---------- leçons : pièces mises en valeur (3 octobre 2026) ---------- */
-.mq-cle{fill:var(--mq-cle)}
-.mq-danger{fill:var(--mq-danger)}
-.lecon-legende-mq{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:6px 0 0}
-.lecon-legende-mq i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
-.lecon-legende-mq .c{background:var(--mq-cle)}
-.lecon-legende-mq .d{background:var(--mq-danger)}
-
-/* ---------- synchronisation GitHub (28 octobre 2026) ---------- */
-.b-sync{display:inline-flex;align-items:center;gap:6px;background:none;border:1px solid var(--line-2);
-  color:var(--muted);padding:4px 10px 4px 8px;border-radius:13px;font-family:"JetBrains Mono",monospace;
-  font-size:11px;letter-spacing:.03em;cursor:pointer;white-space:nowrap}
-.b-sync svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;
-  stroke-linecap:round;flex:0 0 auto}
-.b-sync .fl{display:none}
-.b-sync:hover{background:var(--surface-2);color:var(--ink-2)}
-.b-sync:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.b-sync[data-etat="ok"]{color:var(--accent-2);border-color:var(--accent)}
-.b-sync[data-etat="attente"],.b-sync[data-etat="encours"]{color:var(--amber);border-color:var(--amber)}
-.b-sync[data-etat="attente"] .fl,.b-sync[data-etat="encours"] .fl{display:inline}
-.b-sync[data-etat="encours"] svg{animation:sync-pouls 1.1s ease-in-out infinite}
-.b-sync[data-etat="hors-ligne"]{border-style:dashed}
-.b-sync[data-etat="erreur"]{color:var(--danger);border-color:var(--danger);background:var(--danger-soft)}
-@keyframes sync-pouls{50%{opacity:.3}}
-.dlg-sync{border:1px solid var(--line-2);background:var(--surface);color:var(--ink);padding:22px;
-  width:calc(100% - 32px);max-width:540px;max-height:calc(100% - 32px);box-shadow:var(--shadow)}
-.dlg-sync::backdrop{background:rgba(18,20,15,.5)}
-.dlg-sync h3{margin:0;font-size:1.15rem}
-.dlg-sync .sous{margin:0}
-.sync-form{display:flex;flex-direction:column;gap:13px}
-.sync-form input{width:100%;font-size:14px;text-transform:none;letter-spacing:0}
-.sync-etat{margin:0;padding:9px 12px;font-size:13.5px;background:var(--sunk);border-left:3px solid var(--line-2)}
-.sync-etat[data-etat="ok"]{border-left-color:var(--accent)}
-.sync-etat[data-etat="attente"],.sync-etat[data-etat="encours"]{border-left-color:var(--amber)}
-.sync-etat[data-etat="erreur"]{border-left-color:var(--danger);background:var(--danger-soft)}
-.sync-boutons{display:flex;gap:8px;flex-wrap:wrap}
-.sync-aide{font-size:13.5px;color:var(--ink-2)}
-.sync-aide summary{cursor:pointer;color:var(--accent-2)}
-.sync-aide a{color:var(--accent-2)}
-.sync-aide ol{padding-left:20px;margin:10px 0 8px}
-.sync-aide li{margin-bottom:7px}
-.sync-aide p{margin:0;color:var(--muted)}
-.bandeau-sync{position:fixed;left:16px;right:16px;bottom:16px;z-index:60;max-width:760px;margin:0 auto;
-  background:var(--accent-soft);border:1px solid var(--accent);color:var(--ink);box-shadow:var(--shadow);
-  padding:11px 14px;font-size:13.5px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.bandeau-sync span{flex:1 1 240px}
-@media (max-width:699px){.b-sync{margin-left:auto}.b-son{padding:6px 8px}.dlg-sync{padding:18px}
-  .bandeau-sauvegarde,.bandeau-sync{bottom:calc(var(--nav-h) + 12px + env(safe-area-inset-bottom))}}
-@media (prefers-reduced-motion:reduce){.b-sync[data-etat="encours"] svg{animation:none}}
-
-/* ---------- bilan de partie sur téléphone (28 octobre 2026) ----------
-   L'échiquier prend toute la largeur et reste en haut de l'écran pendant
-   qu'on lit l'explication en dessous ; les flèches pour avancer restent en
-   bas de l'écran. Sur ordinateur, rien ne change : les deux groupes de
-   boutons s'affichent sur une seule ligne, comme avant. */
-.bil-nav,.bil-outils{display:contents}
-.txt-tactile{display:none}
-@media (hover:none),(pointer:coarse){.txt-souris{display:none}.txt-tactile{display:inline}}
-@media (max-width:620px){
-  #p-bilan{padding-bottom:70px}
-  #p-bilan .bilan-grille{grid-template-columns:22px minmax(0,1fr);gap:0 2px;margin:14px -22px 0}
-  #p-bilan .bil-centre{display:contents}
-  #p-bilan .bil-barre{grid-column:1;grid-row:1;align-self:stretch;width:22px;height:auto;min-height:0;
-    position:sticky;top:0;z-index:31;border-left:0;box-shadow:2px 0 0 var(--bg)}
-  #p-bilan .bil-barre-txt{font-size:8.5px;letter-spacing:-.05em}
-  #plateau-bilan{grid-column:2;grid-row:1;position:sticky;top:0;z-index:30;max-width:none;border-right:0;
-    box-shadow:0 9px 12px -9px rgba(0,0,0,.45)}
-  #p-bilan .bil-centre > :not(#plateau-bilan),#p-bilan .bil-droite{grid-column:1/-1;margin-left:22px;margin-right:22px}
-  #p-bilan .bil-ctrl{display:block}
-  #p-bilan .bil-outils{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:6px}
-  #p-bilan .bil-outils .b{padding:10px 6px}
-  #p-bilan .bil-nav{position:fixed;left:0;right:0;bottom:0;z-index:45;display:grid;grid-template-columns:repeat(4,1fr);
-    gap:6px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:var(--surface);
-    border-top:1px solid var(--line);box-shadow:0 -6px 16px -10px rgba(0,0,0,.35)}
-  #p-bilan .bil-nav .b{font-size:21px;line-height:1;padding:11px 0;min-height:46px}
-  #p-bilan #bil-prec,#p-bilan #bil-suiv{font-size:30px;padding:6px 0}
-  #p-bilan > .ligne-ctrl:first-child{margin-bottom:8px!important}
-  #bil-entete h2{font-size:1.4rem}
-  #p-bilan .bil-coups{max-height:240px}
-  #p-bilan .bil-astuce{margin-top:12px}
-}
-
-/* ---------- premier lancement et répertoires d'exemple ---------- */
-.accueil-nouveau{border-color:var(--accent);background:var(--accent-soft)}
-.accueil-nouveau h3{font-size:1.25rem}
-.accueil-nouveau .sous{margin-bottom:16px}
-.acc-reps{border:1px solid var(--line-2);padding:10px 14px 12px;margin:0 0 16px;background:var(--surface)}
-.acc-reps legend{font:500 11px/1.3 "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;
-  color:var(--muted);padding:0 6px}
-.acc-rep{display:block;margin:6px 0;font-size:15px;cursor:pointer}
-.reps-exemples{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 18px}
-.reps-exemples .sous{margin:0 4px 0 0}
-
-/* ---------- langue de l'interface ----------
-   Avec le menu des langues, l'en-tête français ne tenait plus sur une ligne
-   vers 1000 px : on resserre un peu les espaces entre 700 et 1180 px. */
-@media (min-width:700px) and (max-width:1180px){
-  .bar{gap:12px}
-  nav button{padding:7px 7px;font-size:12px;letter-spacing:.01em}
-}
-.b-langue{background:none;border:1px solid var(--line-2);color:var(--muted);padding:3px 6px;border-radius:13px;
-  font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.03em;cursor:pointer;width:auto}
-.b-langue:hover{background:var(--surface-2);color:var(--ink-2)}
-.b-langue:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-
-/* ---------- jouer contre le bot ---------- */
-.jouer-carte label.champ-large{width:100%}
-.jouer-carte label.champ-large input{width:100%;font-size:15px;padding:10px 12px;
-  font-family:"Source Serif 4",Georgia,serif;letter-spacing:0;text-transform:none}
-.jouer-compris{margin-top:10px;min-height:1.6em}
-.jouer-compris .compris{margin:0;font-size:14.5px;line-height:1.55}
-.jouer-compris .tag{margin-right:4px}
-.suggestions{margin-top:10px;display:grid;gap:8px}
-.sugg-ligne{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.sugg-camp{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;
-  color:var(--muted);margin-right:4px}
-button.puce{background:var(--sunk);border:1px solid var(--line);color:var(--ink-2);border-radius:13px;
-  padding:3px 10px;font-size:12px;cursor:pointer}
-button.puce:hover{border-color:var(--accent);color:var(--accent-2)}
-label.champ-elo{min-width:min(260px,100%)}
-label.champ-elo output{color:var(--ink);font-weight:700;letter-spacing:0}
-label.champ-elo input[type=range]{padding:0;border:none;background:none;accent-color:var(--accent);width:100%}
-button.lien{background:none;border:none;color:var(--accent-2);text-decoration:underline;cursor:pointer;
-  padding:0 0 0 6px;font-size:inherit;font-family:inherit}
-.pendule{max-width:560px;display:flex;align-items:center;gap:10px;flex-wrap:nowrap;overflow:hidden;
-  padding:7px 12px;border:1px solid var(--line);background:var(--surface);margin:0 0 8px;min-height:40px}
-#pendule-bas{margin:8px 0 0}
-.pendule .pd-qui{display:flex;align-items:center;gap:8px;flex:0 0 auto;white-space:nowrap;
-  font-family:"JetBrains Mono",monospace;font-size:13px;color:var(--ink-2)}
-.pendule .pd-mat{display:flex;align-items:center;gap:4px;flex:1 1 auto;min-width:0;overflow:hidden}
-.pendule .pris-liste{display:flex;align-items:center;flex:0 1 auto;min-width:0;overflow:hidden}
-.pendule .pris-ic{width:17px;height:17px;display:block;flex:0 1 17px;min-width:9px}
-.pendule .pris-ic.meme{margin-left:-6px}
-.pendule .pd-pts{font-family:"JetBrains Mono",monospace;font-size:11.5px;color:var(--muted);
-  white-space:nowrap;flex:0 0 auto;font-variant-numeric:tabular-nums}
-.pendule .pd-ecart{font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:700;
-  color:var(--ink);white-space:nowrap;flex:0 0 auto;font-variant-numeric:tabular-nums}
-.pendule .pd-temps{margin-left:auto;flex:0 0 auto;white-space:nowrap;font-family:"JetBrains Mono",monospace;
-  font-size:1.25rem;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink)}
-.pendule.actif{border-color:var(--accent);background:var(--accent-soft)}
-.pendule.actif.presse .pd-temps{color:var(--danger)}
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]) .pendule .pris-ic.noire{filter:drop-shadow(0 0 1.2px var(--ink-2))}
-}
-.jouer-reprise{border-color:var(--accent);background:var(--accent-soft)}
-.jouer-reprise p{margin:0;font-size:14.5px;line-height:1.5}
-.jouer-reprise .ligne-ctrl{margin:10px 0 0}
-.jeu-nav{max-width:560px;align-items:center;gap:6px;margin:10px 0 0}
-.jeu-nav .b{padding:6px 12px;font-size:15px;line-height:1;min-width:40px}
-.jeu-nav .b.nouveau{background:var(--accent);border-color:var(--accent);color:#fff}
-.jeu-nav .b.nouveau:hover{background:var(--accent-2);border-color:var(--accent-2)}
-#jeu-nav-txt{margin:0 0 0 4px;font-family:"JetBrains Mono",monospace;font-size:12.5px}
-#jeu-nav-txt:empty{display:none}
-@media (max-width:620px){
-  .pendule{gap:6px;padding:6px 8px}
-  .pendule .pd-qui{gap:5px;font-size:12px}
-  .pendule .pd-mat{gap:3px}
-  .pendule .pris-ic{width:14px;height:14px;flex-basis:14px;min-width:8px}
-  .pendule .pris-ic.meme{margin-left:-5px}
-  .pendule .pd-pts{font-size:10.5px}
-  .pendule .pd-ecart{font-size:11px}
-  .pendule .pd-temps{font-size:1.05rem}
-  .jeu-nav .b{padding:7px 11px;min-width:38px}
-}
-.bil-theme p{font-size:14.5px;line-height:1.55}
-.bil-theme .mv{margin-left:4px}
-.bil-theme .bil-sous-theme{margin:14px 0 4px;font-size:15px}
-.jouer-bilan{margin:0 0 12px;font-size:13px;color:var(--ink-2);font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums}
-#jouer-niveaux:empty{display:none}
-.perso-mesures{max-width:640px;margin:0 0 4px}
-.perso-mesures th,.perso-mesures td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
-.perso-mesures th:not(:first-child),.perso-mesures td:not(:first-child){text-align:right;white-space:nowrap;font-family:"JetBrains Mono",ui-monospace,Menlo,monospace}
-.perso-appris{list-style:none;padding:0;margin:0;display:grid;gap:6px}
-.perso-appris .tag{min-width:52px;text-align:center;display:inline-block}
-.perso-nouveau{border:1px solid var(--amber);background:var(--amber-soft);padding:12px 14px;margin:0 0 14px}
-/* Mise à jour disponible (maj.js) */
-#bandeau-maj p{margin:0 0 8px}
-#bandeau-maj .ligne-ctrl{margin:10px 0 0;gap:8px;align-items:center}
-#bandeau-maj a.b{display:inline-block;text-decoration:none;line-height:normal;font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;
-  background:var(--accent);color:#fff;border:1px solid var(--accent);padding:9px 16px;font-size:13px;border-radius:3px;letter-spacing:.02em}
-#bandeau-maj a.b.g{background:var(--surface);color:var(--ink-2);border-color:var(--line-2)}
-.maj-notes summary{cursor:pointer;color:var(--ink-2)}
-.maj-notes div{white-space:pre-wrap;margin:6px 0 0;max-height:12em;overflow:auto;color:var(--ink-2)}
-.maj-etat{color:var(--ink-2)}
-.maj-etat.maj-erreur{color:var(--danger)}
-/* Entraînement : mats et finales */
-.fin-lecons{margin:0 0 12px}
-.fin-lecons button.lien{padding:0}
-h4.fin-groupe{margin:16px 0 8px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;font-weight:500}
-.fin-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
-.fin-theme{display:flex;align-items:stretch;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
-.fin-theme:hover{border-color:var(--accent)}
-.fin-theme-btn{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:10px 12px;border:none;background:none;color:inherit;cursor:pointer;font:inherit}
-.fin-theme-btn strong{font-family:inherit;font-size:14.5px;font-weight:600}
-.fin-theme-lecon{align-self:center;margin:6px 8px 6px 0;padding:4px 9px;font-size:11.5px;flex:0 0 auto}
-.fin-meta{font-size:12.5px;color:var(--muted);font-family:"JetBrains Mono",ui-monospace,Menlo,monospace}
-.fin-idee{margin:10px 0;padding:10px 12px;border-left:3px solid var(--accent);background:var(--sunk);font-size:14.5px;line-height:1.55}
-#fin-promo{margin:10px 0}
-#fin-bilan .ligne-ctrl{margin:0 0 14px !important}
-.fin-idee{margin-top:0}
-.bil-principes{margin:2px 0 8px;padding-left:20px;font-size:14.5px;line-height:1.55}
-.bil-principes li{margin:2px 0}
-
-/* une note de position est du texte : on garde ses retours à la ligne */
-#drill-idee .msg{white-space:pre-line}
-
-/* ---------- import automatique, filtres cadence/site et tableaux repliés ---------- */
-label.champ-coche{flex-direction:row;align-items:center;gap:8px;cursor:pointer;margin:-6px 0 0}
-label.champ-coche input{margin:0;accent-color:var(--accent)}
-.filtres-stats{display:flex;flex-direction:column;gap:8px;margin:0 0 18px}
-.filtre-ligne{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-button.filtre-btn{padding:5px 11px;font-size:12px}
-button.filtre-btn.actif:hover{background:var(--accent-2);color:#fff;border-color:var(--accent-2)}
-.btn-voir-jours{margin-top:12px}
-/* Sur téléphone, le tableau Elo tient dans l'écran sans défilement horizontal :
-   on masque l'Elo moyen adverse et on resserre les cinq autres colonnes. */
-@media (max-width:600px){
-  .table-large.table-elo table{min-width:0;width:100%;font-size:12px}
-  .table-elo th,.table-elo td{padding:6px 4px 6px 0}
-  .table-elo th{font-size:9px;letter-spacing:.02em}
-  .table-elo td:first-child{font-size:11.5px;line-height:1.25}
-  .table-elo th:nth-child(5),.table-elo td:nth-child(5){padding-right:0}
-  .table-elo .col-adv{display:none}
-}
-
-/* ---------- très petits écrans (< 420 px) ----------
-   On gagne de la place pour l'échiquier et les contrôles : moins de marge
-   autour du contenu, cartes un peu plus légères, et les étiquettes de champ
-   passent sur leur propre ligne pour ne pas rétrécir les saisies. */
+/* ---------- Small Screens ---------- */
 @media (max-width:420px){
-  main{padding:16px 12px 80px}
-  .carte{padding:14px 16px;margin-bottom:14px}
-  .bar{padding:8px 10px;gap:8px}
-  .ligne-ctrl{flex-direction:column;align-items:stretch;gap:8px;margin-bottom:12px}
+  main{padding:16px 12px calc(var(--nav-h) + 24px + env(safe-area-inset-bottom))}
+  .carte{padding:18px 20px}
+  .bar{padding:0 12px;gap:8px}
+  .ligne-ctrl{flex-direction:column;align-items:stretch;gap:8px}
   .ligne-ctrl > button{width:100%;text-align:center}
   label.champ{font-size:10.5px}
-  input,select{font-size:13px;padding:9px 10px}
-  /* L'échiquier occupe toute la largeur disponible, les cases restent
-     assez grandes pour être tapées au doigt. */
+  input,select{font-size:16px}
   .plateau{max-width:none;width:100%}
   .duo{grid-template-columns:1fr;gap:16px}
   .jeu-nav{max-width:none}
-  nav button{font-size:11.5px;padding:6px 10px}
-}
-
-/* ==========================================================================
-   UI REFRESH — chess.com-inspired polish (layered on existing classes;
-   nothing renamed or removed so all JS keeps working)
-   ========================================================================== */
-
-/* ---------- refined tokens ---------- */
-:root{
-  --radius:10px;
-  --radius-sm:6px;
-  --radius-lg:14px;
-  --transition:150ms cubic-bezier(.4,0,.2,1);
-  --transition-fast:100ms cubic-bezier(.4,0,.2,1);
-  --shadow-sm:0 1px 3px rgba(26,29,24,.08),0 2px 6px -2px rgba(26,29,24,.1);
-  --shadow-md:0 4px 12px -4px rgba(26,29,24,.16),0 8px 24px -14px rgba(26,29,24,.22);
-  --shadow-lg:0 12px 32px -12px rgba(26,29,24,.28),0 20px 48px -20px rgba(26,29,24,.34);
-  --ink-3:#6b7262;
-}
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]){
-    --ink-3:#9aa394;
-    --shadow-sm:0 1px 3px rgba(0,0,0,.45),0 2px 6px -2px rgba(0,0,0,.3);
-    --shadow-md:0 4px 12px -4px rgba(0,0,0,.5),0 8px 24px -14px rgba(0,0,0,.6);
-    --shadow-lg:0 12px 32px -12px rgba(0,0,0,.7),0 20px 48px -20px rgba(0,0,0,.8);
-  }
-}
-
-/* ---------- base ---------- */
-html{scroll-behavior:smooth}
-
-/* eyebrow — small uppercase label above a title (chess.com style) */
-.eyebrow{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;display:block;margin:0 0 4px}
-
-/* ---------- header shell ---------- */
-header{box-shadow:var(--shadow-sm);background:var(--surface)}
-.bar{max-width:1280px;margin:0 auto;padding:12px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.logo{font-weight:800;font-size:1.2rem;letter-spacing:-.04em;display:flex;align-items:center;gap:10px}
-.logo .pion{width:22px;height:22px}
-main{max-width:1280px;margin:0 auto;padding:26px 20px 100px}
-nav{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
-nav button{position:relative;background:none;border:none;color:var(--ink-2);padding:10px 16px;font-size:13px;letter-spacing:.02em;cursor:pointer;border-radius:var(--radius-sm);transition:background var(--transition),color var(--transition),transform var(--transition-fast);min-height:44px}
-nav button:hover{background:var(--surface-2);color:var(--ink)}
-nav button[aria-selected="true"]{background:var(--accent);color:#fff}
-nav button[aria-selected="true"]:hover{background:var(--accent-2)}
-nav button .ic,nav button .court{display:none}
-
-/* ---------- cards ---------- */
-.carte{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px 24px;margin-bottom:18px;box-shadow:var(--shadow-sm);transition:box-shadow var(--transition),border-color var(--transition)}
-.carte:hover{border-color:var(--line-2);box-shadow:var(--shadow-md)}
-.carte h3{margin:0 0 12px;font-size:1.1rem;font-weight:700;letter-spacing:-.01em}
-
-/* ---------- buttons ---------- */
-button.b{
-  background:var(--accent);color:#fff;border:none;padding:10px 18px;
-  font-size:13px;border-radius:var(--radius-sm);cursor:pointer;letter-spacing:.02em;
-  min-width:44px;min-height:44px;touch-action:manipulation;
-  transition:background var(--transition),transform var(--transition-fast),box-shadow var(--transition);
-  box-shadow:0 1px 2px rgba(26,29,24,.12)
-}
-button.b:hover{background:var(--accent-2);transform:translateY(-1px);box-shadow:var(--shadow-sm)}
-button.b:active{transform:translateY(0);box-shadow:none}
-button.b[disabled]{opacity:.55;cursor:not-allowed;transform:none;box-shadow:none}
-button.g{
-  background:var(--surface);color:var(--ink-2);border:1px solid var(--line-2);
-  min-width:44px;min-height:44px;touch-action:manipulation;
-  transition:background var(--transition),border-color var(--transition),color var(--transition),transform var(--transition-fast)
-}
-button.g:hover{background:var(--surface-2);color:var(--ink);border-color:var(--line)}
-button.g:active{transform:scale(.985)}
-button.b,button.g{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace}
-
-/* ---------- inputs ---------- */
-input,select{
-  background:var(--surface);border:1px solid var(--line-2);color:var(--ink);
-  padding:10px 12px;font-size:13px;border-radius:var(--radius-sm);
-  min-height:44px;touch-action:manipulation;
-  transition:border-color var(--transition),box-shadow var(--transition),background var(--transition)
-}
-input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);outline:none}
-label.champ{font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3);font-family:"JetBrains Mono",ui-monospace,Menlo,monospace}
-.ligne-ctrl{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-bottom:16px}
-
-/* ---------- messages ---------- */
-.msg{padding:12px 16px;border:1px solid var(--line);background:var(--surface);margin:12px 0;font-size:13.5px;border-radius:var(--radius-sm);box-shadow:var(--shadow-sm)}
-.msg.ok{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-2)}
-.msg.ko{background:var(--danger-soft);border-color:var(--danger);color:var(--danger)}
-.msg.info{background:var(--amber-soft);border-color:var(--amber);color:var(--amber)}
-.msg{animation:msgIn var(--transition)}
-@keyframes msgIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}
-
-/* ---------- tags & moves ---------- */
-.tag{font-size:10px;letter-spacing:.06em;text-transform:uppercase;padding:4px 8px;border-radius:var(--radius-sm);background:var(--surface-2);color:var(--ink-2);display:inline-block;border:1px solid var(--line-2)}
-.mv{font-family:"JetBrains Mono",monospace;font-weight:600;background:var(--sunk);border:1px solid var(--line);padding:.1em .4em;border-radius:var(--radius-sm);font-size:.87em;white-space:nowrap}
-button.mv{cursor:pointer;color:var(--ink);margin:0;line-height:inherit}
-button.mv:hover{border-color:var(--accent);color:var(--accent-2);background:var(--accent-soft)}
-
-/* ---------- new components ---------- */
-/* rating badge — chess.com style circle */
-.rating{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:20px;background:var(--surface-2);border:1px solid var(--line-2);font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;font-size:12px;font-weight:700;color:var(--ink)}
-.rating .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 1px var(--surface)}
-.rating.strong .dot{background:var(--danger)}
-.rating.soft .dot{background:var(--amber)}
-
-/* result chip W / D / L */
-.result{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;border-radius:7px;font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:800;letter-spacing:.02em}
-.result.w{background:var(--accent-soft);color:var(--accent-2);border:1px solid var(--accent)}
-.result.d{background:var(--amber-soft);color:var(--amber);border:1px solid var(--amber)}
-.result.l{background:var(--danger-soft);color:var(--danger);border:1px solid var(--danger)}
-
-/* empty state */
-.empty{display:flex;flex-direction:column;align-items:center;gap:12px;padding:48px 20px;color:var(--muted);text-align:center}
-.empty .ico{width:56px;height:56px;border-radius:14px;background:var(--surface-2);border:1px solid var(--line-2);display:grid;place-items:center;font-size:28px;color:var(--ink-2)}
-.empty h3{margin:0;font-size:1.15rem;color:var(--ink)}
-.empty p{margin:4px 0 0;font-size:13.5px;max-width:300px;line-height:1.55}
-
-/* ---------- boards ---------- */
-.plateau{width:100%;max-width:560px;aspect-ratio:1;display:block;border:1px solid var(--line-2);border-radius:var(--radius);touch-action:manipulation;user-select:none;box-shadow:var(--shadow-sm);background:var(--bg)}
-.plateau .sq{cursor:pointer}
-.plateau .sel{fill:#c8b45c;opacity:.6}
-.plateau .dernier{fill:#c8b45c;opacity:.35}
-
-/* ---------- panels ---------- */
-.panneau{display:none}
-.panneau.actif{display:block;animation:fadeIn var(--transition)}
-@keyframes fadeIn{from{opacity:0}to{opacity:1}}
-
-/* ---------- dialogs ---------- */
-.dlg-sync{border:none;border-radius:var(--radius-lg);background:var(--surface);color:var(--ink);padding:26px;max-width:560px;max-height:90vh;box-shadow:var(--shadow-lg)}
-.dlg-sync::backdrop{background:rgba(15,17,12,.45);backdrop-filter:blur(4px)}
-.dlg-sync h3{margin:0 0 6px;font-size:1.25rem;font-weight:800}
-
-/* ---------- banners ---------- */
-.bandeau{border-radius:var(--radius);padding:14px 18px;box-shadow:var(--shadow-sm)}
-.bandeau-sauvegarde,.bandeau-sync{border-radius:var(--radius);left:20px;right:20px;bottom:20px;max-width:none;padding:14px 18px;box-shadow:var(--shadow-md);animation:slideUp .35s cubic-bezier(.4,0,.2,1)}
-@keyframes slideUp{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
-
-/* ---------- sync button ---------- */
-.b-sync{border-radius:20px;padding:5px 12px 5px 9px;font-size:11.5px;transition:all var(--transition)}
-.b-sync:hover{background:var(--surface-2);transform:scale(1.03)}
-
-/* ---------- mobile refinements ---------- */
-@media (max-width:699px){
-  header{box-shadow:none}
-  .bar{padding:10px 14px;gap:8px}
-  .logo{font-size:1.05rem}
-  .logo .pion{width:18px;height:18px}
-  nav button{padding:8px 6px;font-size:12px}
-  main{padding:20px 16px 80px}
-  .carte{padding:18px 20px}
-  .ligne-ctrl{flex-direction:column;align-items:stretch;gap:8px}
-  .ligne-ctrl > button{width:100%;text-align:center}
-  .plateau{max-width:none;width:100%}
-  .duo{grid-template-columns:1fr;gap:16px}
-  .bandeau-sauvegarde,.bandeau-sync{left:12px;right:12px;bottom:calc(60px + 12px + env(safe-area-inset-bottom))}
-}
-
-@media (max-width:420px){
-  main{padding:14px 12px 70px}
-  .carte{padding:14px 16px}
-  .bar{padding:8px 12px;gap:6px}
-  nav button{padding:7px 4px;font-size:11px}
-  .ligne-ctrl > button{width:100%}
-  input,select{font-size:16px}
-  .plateau{max-width:none;width:100%}
-  .duo{grid-template-columns:1fr;gap:14px}
   nav button{font-size:11px;padding:6px 3px}
 }
 
-/* ---------- focus visible polish ---------- */
-button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* ---------- Focus Visible ---------- */
+button:focus-visible,input:focus-visible,select:focus-visible{
+  outline:2px solid var(--color-accent);
+  outline-offset:2px;
+}
+
+/* ---------- Utilities ---------- */
+.text-center{text-align:center}
+.flex{display:flex}
+.flex-col{flex-direction:column}
+.items-center{align-items:center}
+.justify-center{justify-content:center}
+.justify-between{justify-content:space-between}
+.gap-4{gap:4px}
+.gap-8{gap:8px}
+.gap-12{gap:12px}
+.gap-16{gap:16px}
+.mb-8{margin-bottom:8px}
+.mb-16{margin-bottom:16px}
+.mb-24{margin-bottom:24px}
+.w-full{width:100%}
+.block{display:block}
+.inline-block{display:inline-block}
