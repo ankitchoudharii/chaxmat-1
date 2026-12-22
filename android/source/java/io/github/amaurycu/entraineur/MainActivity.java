@@ -71,7 +71,7 @@ public class MainActivity extends Activity {
     /* Les seules releases installables : celles de ce dépôt (en minuscules).
        Si tu publies ta propre version de l'appli, change-le avec `depot` dans
        app/version.js. */
-    static final String DEPOT = "amaurycu/chaxmat";
+    static final String DEPOT = "ankitchoudharii/chaxmat-1";
     private volatile boolean majEnCours = false;
 
     private WebView web;
