@@ -1,0 +1,177 @@
+# Build Chaxmat APK on push to main
+# 
+# Required secrets:
+#   KEYSTORE_BASE64: base64-encoded PKCS12 keystore (android/cle/entraineur.p12)
+#   KEYSTORE_PASSWORD: password for the keystore
+#
+# To create the keystore locally (one time):
+#   keytool -genkeypair -keystore android/cle/entraineur.p12 -storetype PKCS12 \
+#     -storepass YOUR_PASSWORD -alias entraineur -keyalg RSA -keysize 2048 \
+#     -validity 10000 -dname "CN=Chaxmat"
+#
+# To encode it for GitHub secrets:
+#   base64 -w0 android/cle/entraineur.p12
+#
+# Then add both as repository secrets:
+#   - KEYSTORE_BASE64: the base64 output
+#   - KEYSTORE_PASSWORD: your keystore password
+
+name: build APK
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'entraineur/app/**'
+      - 'android/**'
+      - '.github/workflows/build-apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+      
+      - name: Install Android build tools
+        run: |
+          sdkmanager "build-tools;34.0.0" "platforms;android-34"
+          echo "$ANDROID_HOME/build-tools/34.0.0" >> $GITHUB_PATH
+      
+      - name: Decode keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "ERROR: KEYSTORE_BASE64 secret not set"
+            echo "Create one locally and add it as a repository secret"
+            exit 1
+          fi
+          mkdir -p android/cle
+          echo "$KEYSTORE_BASE64" | base64 -d > android/cle/entraineur.p1
+      
+      - name: Build APK
+        working-directory: android
+        env:
+          MDP_CLE: ${{ secrets.KEYSTORE_PASSWORD }}
+          ANDROID_JAR: ${{ env.ANDROID_HOME }}/platforms/android-34/android.jar
+        run: |
+          # Create CI-specific build script that uses d8 instead of dalvik-exchange
+          cat > build-ci.sh << 'EOF'
+          #!/bin/bash
+          set -euo pipefail
+          
+          ICI="$(cd "$(dirname "$0")" && pwd)"
+          SRC="$ICI/source"
+          APP="$ICI/../entraineur/app"
+          SORTIE="${1:-$ICI/Chaxmat.apk}"
+          ANDROID_JAR="${ANDROID_JAR:-$ANDROID_HOME/platforms/android-34/android.jar}"
+          BUILD_TOOLS="$ANDROID_HOME/build-tools/34.0.0"
+          CLE="$ICI/cle/entraineur.p12"
+          
+          T="$(mktemp -d)"
+          trap 'rm -rf "$T"' EXIT
+          mkdir -p "$T/assets/app" "$T/classes" "$T/gen"
+          
+          echo "1/6 Application web"
+          cp -R "$APP/." "$T/assets/app/"
+          find "$T/assets" -name ".DS_Store" -delete
+          cp "$SRC/android-pont.js" "$T/assets/app/"
+          python3 - "$T/assets/app/index.html" <<'PY'
+          import sys
+          p = sys.argv[1]
+          s = open(p, encoding="utf-8").read()
+          balise = '<meta charset="utf-8">'
+          assert s.count(balise) == 1, "balise meta charset introuvable dans index.html"
+          s = s.replace(balise, balise + '\n<script src="android-pont.js"></script>', 1)
+          open(p, "w", encoding="utf-8").write(s)
+          PY
+          
+          VC="$(( $(date +%s) / 60 ))"
+          VN="$(sed -n "s/.*version: *'\([^']*\)'.*/\1/p" "$APP/version.js" | head -n 1)"
+          [ -n "$VN" ] || { echo "version introuvable dans $APP/version.js"; exit 1; }
+          echo "2/6 Ressources (version $VN, code $VC)"
+          "$BUILD_TOOLS/aapt" package -f -m -J "$T/gen" -M "$SRC/AndroidManifest.xml" -S "$SRC/res" -A "$T/assets" \
+            -I "$ANDROID_JAR" --version-code "$VC" --version-name "$VN" -F "$T/base.apk"
+          
+          echo "3/6 Compilation Java"
+          javac -nowarn -Xlint:-options -source 8 -target 8 -bootclasspath "$ANDROID_JAR" -encoding UTF-8 \
+            -d "$T/classes" $(find "$SRC/java" "$T/gen" -name "*.java")
+          
+          echo "4/6 Dex (using d8)"
+          "$BUILD_TOOLS/d8" --min-api 24 --lib "$ANDROID_JAR" --output "$T" "$T/classes"/**/*.class
+          (cd "$T" && "$BUILD_TOOLS/aapt" add base.apk classes.dex >/dev/null)
+          
+          echo "5/6 Alignement"
+          "$BUILD_TOOLS/zipalign" -f -p 4 "$T/base.apk" "$T/aligne.apk"
+          
+          echo "6/6 Signature"
+          if [ ! -f "$CLE" ]; then
+            echo "ERROR: keystore not found at $CLE"
+            exit 1
+          fi
+          "$BUILD_TOOLS/apksigner" sign --ks "$CLE" --ks-pass "pass:$MDP_CLE" --out "$SORTIE" "$T/aligne.apk"
+          "$BUILD_TOOLS/apksigner" verify "$SORTIE"
+          echo "OK : $SORTIE ($(du -h "$SORTIE" | cut -f1))"
+          EOF
+          
+          chmod +x build-ci.sh
+          ./build-ci.sh Chaxmat.apk
+      
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: chaxmat-apk
+          path: android/Chaxmat.apk
+          retention-days: 30
+      
+      - name: Get version from version.js
+        id: version
+        run: |
+          VERSION=$(grep -oP "version: '\K[^']*" entraineur/app/version.js | head -n1)
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
+          echo "Version: $VERSION"
+      
+      - name: Create Release
+        uses: softprops/action-gh-release@v1
+        with:
+          tag_name: v${{ steps.version.outputs.version }}
+          name: Chaxmat v${{ steps.version.outputs.version }}
+          draft: false
+          prerelease: false
+          files: android/Chaxmat.apk
+          body: |
+            ## Chaxmat v${{ steps.version.outputs.version }}
+            
+            Android APK built automatically from main branch.
+            
+            ### Installation
+            1. Download the APK below
+            2. Open it on your Android device
+            3. Allow installation from unknown sources if prompted
+            
+            Built on: ${{ github.sha }}
+          generate_release_notes: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        continue-on-error: true  # Don't fail if release already exists
